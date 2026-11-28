@@ -144,7 +144,7 @@ export const adminAssignments: Page = {
   group: 'Admin',
   summary: 'Review queue for learner submissions, and grading.',
   items: [
-    section('intro', 'Access', adminIntro + '<p>An assignment lives on a learner\'s progress row. Its status moves <code class="ic">pending</code> → <code class="ic">submitted</code> → <code class="ic">under review</code> → <code class="ic">approved</code> or <code class="ic">rejected</code>. <code class="ic">:progressId</code> below is the id of that progress row.</p>'),
+    section('intro', 'Access', adminIntro + '<p>An assignment lives on a learner\'s progress row. Its status moves <code class="ic">pending</code> → <code class="ic">submitted</code> → <code class="ic">under review</code> → <code class="ic">approved</code> or <code class="ic">rejected</code>. <code class="ic">:progressId</code> below is the id of that progress row. A learner may resubmit once after a rejection; every response here carries <code class="ic">assignmentHistory</code>, the timeline of submissions and reviews (fields are listed under <a href="/docs/student/courses#submit-assignment">Submit an assignment</a>).</p>'),
     ep({
       id: 'list',
       method: 'GET',
@@ -206,6 +206,7 @@ export const adminAssignments: Page = {
       bodyExample: { assignmentStatus: 'approved', teacherRemark: 'Great structure.', notifyUser: true },
       notes: [
         '**XP.** Moving to `approved` from any other status adds the content\'s `xp` to the learner (50 when the item has no XP). The award happens on each such transition, so approving, rejecting and approving again awards it twice.',
+        'The grade and feedback are also saved on the latest `assignmentHistory` entry, with `reviewedAt` for `approved` or `rejected`. Setting `pending` reopens the assignment: the earlier verdict stays in the history and the learner can submit again.',
         'The row must already have an assignment status, otherwise: `Cannot grade a record that is not an assignment submission`.',
       ],
       response: { status: 200, example: { status: 'success', data: { id: SAMPLE.uuid, assignmentStatus: 'approved', teacherRemark: 'Great structure.', videoFeedback: null, codeSubmittedStatus: null } }, note: '`data` is the updated progress row.' },
@@ -262,6 +263,7 @@ export const adminCourseProgress: Page = {
       desc: 'The enrollment (with computed access window, `daysPassed` and `isAccessActive`) and every batch content item with this learner\'s progress.',
       pathParams: [idParam('enrollmentId', 'Enrollment id.')],
       notes: [
+        'Each lesson\'s `progress` includes `assignmentHistory`, the timeline of submissions and reviews.',
         '`lastActiveAt` is when the learner last made a signed-in request. It is updated at intervals, not on every request, and a learner with no activity shows when the account row was created.',
         '`isOverdue`, `totalOverdueLessons` and each section\'s `dueDate` follow the same rules as the [learner course view](/docs/student/courses#course-details): `mentorship` batches only, otherwise `false`, `0` and `null`.',
         'Those use the learner\'s start date (start, else paid, else created date). `enrollment.daysPassed` also falls back to the batch start date, so the two can differ for an enrollment with no start or paid date.',
@@ -278,6 +280,7 @@ export const adminCourseProgress: Page = {
       desc: 'Changes every assignment currently in `submitted` back to `pending`, so learners can submit again.',
       body: [p('batchId', 'uuid | null', 'optional', 'Limit to one batch. Omit to affect **all batches**.')],
       bodyExample: { batchId: SAMPLE.uuid },
+      notes: ['This bulk change does not write `assignmentHistory`. A submission made before history was recorded can drop out of the timeline after the reset, and submitting it again awards the 20 XP again.'],
       response: { status: 200, example: { status: 'success', message: 'Successfully changed status of 12 assignments from submitted to pending', data: { count: 12 } } },
     }),
     ep({
@@ -295,7 +298,7 @@ export const adminCourseProgress: Page = {
       bodyExample: { userId: SAMPLE.uuid2, batchId: SAMPLE.uuid3, items: [{ batchContentId: SAMPLE.uuid, watchMinutes: 12, completed: true, githubLink: 'https://github.com/asha/todo-app' }] },
       notes: [
         '`watchMinutes` is stored as `watchMinutes × 60` seconds. An item becomes `completed` (progress 100) when `completed` is true or watch time reaches 75 % of the video length.',
-        'A GitHub or deployed link sets `assignmentStatus` to `submitted`.',
+        'A GitHub or deployed link sets `assignmentStatus` to `submitted`. This does not add an `assignmentHistory` entry.',
         'Video length here is read as **seconds** straight from the library; the "under 100 means minutes" rule used by the live heartbeat is not applied.',
       ],
       response: { status: 200, example: { status: 'success', message: 'Successfully updated progress for 1 chapters', data: { updatedCount: 1 } } },

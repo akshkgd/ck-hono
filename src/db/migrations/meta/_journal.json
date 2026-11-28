@@ -50,6 +50,13 @@
       "when": 1793817626932,
       "tag": "0006_course_progress_last_ping_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795858045080,
+      "tag": "0007_course_progress_assignment_history",
+      "breakpoints": true
     }
   ]
 }

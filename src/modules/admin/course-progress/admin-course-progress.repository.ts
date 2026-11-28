@@ -284,6 +284,7 @@ export class AdminCourseProgressRepository {
           videoFeedback: courseProgress.videoFeedback,
           codeSubmitted: courseProgress.codeSubmitted,
           codeSubmittedStatus: courseProgress.codeSubmittedStatus,
+          assignmentHistory: courseProgress.assignmentHistory,
           updatedAt: courseProgress.updatedAt,
         }
       })

@@ -158,7 +158,7 @@ export const database: Page = {
       tableDoc('course_progress', 'One row per learner per content item (or live session). Unique on (enrollment_id, batch_content_id).', [
         ['id', 'uuid pk'], ['user_id', 'uuid', 'fk users'], ['enrollment_id', 'uuid', 'fk batch_enrollments'], ['batch_content_id', 'uuid', 'null for live-session rows'], ['batch_live_session_id', 'uuid'],
         ['time_spent', 'integer', 'seconds'], ['live_session_time_spent', 'integer', 'seconds'], ['progress', 'integer', '0–100'], ['status', 'enum', 'not_started / learning / completed'],
-        ['github_link / deployed_link', 'varchar'], ['assignment_status', 'enum'], ['user_remark / teacher_remark / video_feedback / code_submitted', 'text'], ['code_submitted_status', 'enum'],
+        ['github_link / deployed_link', 'varchar'], ['assignment_status', 'enum'], ['assignment_history', 'jsonb', 'one entry per submission and its review'], ['user_remark / teacher_remark / video_feedback / code_submitted', 'text'], ['code_submitted_status', 'enum'],
         ['last_watched_position', 'integer', 'seconds'], ['last_ping_at', 'timestamp', 'server time of the last heartbeat'], ...ts,
       ]) +
       tableDoc('learner_watchlist', 'Learners flagged for follow-up. Unique on (user_id, batch_id).', [

@@ -1,6 +1,7 @@
 import { db } from '../../../db/index.js';
 import { courseProgress, users, batchContent, batches, contentLibrary, batchEnrollments } from '../../../db/schema.js';
 import { eq, and, desc, sql, ilike, isNotNull, or } from 'drizzle-orm';
+import { getAssignmentHistory, addReview } from '../../student/assignment-history.util.js';
 
 export class AdminAssignmentsRepository {
   public async getAssignmentsList(
@@ -36,7 +37,7 @@ export class AdminAssignmentsRepository {
       whereConditions.push(or(ilike(users.email, `%${q}%`), ilike(users.name, `%${q}%`))!);
     }
 
-    return db
+    const rows = await db
       .select({
         id: courseProgress.id,
         enrollmentId: courseProgress.enrollmentId,
@@ -51,6 +52,7 @@ export class AdminAssignmentsRepository {
         videoFeedback: courseProgress.videoFeedback,
         codeSubmitted: courseProgress.codeSubmitted,
         codeSubmittedStatus: courseProgress.codeSubmittedStatus,
+        assignmentHistory: courseProgress.assignmentHistory,
         updatedAt: courseProgress.updatedAt,
         user: {
           id: users.id,
@@ -76,6 +78,8 @@ export class AdminAssignmentsRepository {
       .orderBy(desc(courseProgress.updatedAt))
       .limit(limit)
       .offset(offset);
+
+    return rows.map((row) => ({ ...row, assignmentHistory: getAssignmentHistory(row) }));
   }
 
   public async countAssignmentsTotal(
@@ -175,18 +179,31 @@ export class AdminAssignmentsRepository {
       codeSubmittedStatus?: 'Accepted' | 'rejected' | 'attempted' | null;
     }
   ) {
-    const results = await db
-      .update(courseProgress)
-      .set({
-        assignmentStatus: data.assignmentStatus,
-        teacherRemark: data.teacherRemark,
-        videoFeedback: data.videoFeedback,
-        codeSubmittedStatus: data.codeSubmittedStatus,
-        updatedAt: new Date(),
-      })
-      .where(eq(courseProgress.id, progressId))
-      .returning();
-    return results[0] || null;
+    return db.transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(courseProgress)
+        .where(eq(courseProgress.id, progressId))
+        .limit(1)
+        .for('update');
+      if (!current) return null;
+
+      const now = new Date();
+      const history = getAssignmentHistory(current);
+      const results = await tx
+        .update(courseProgress)
+        .set({
+          assignmentStatus: data.assignmentStatus,
+          teacherRemark: data.teacherRemark,
+          videoFeedback: data.videoFeedback,
+          codeSubmittedStatus: data.codeSubmittedStatus,
+          assignmentHistory: history.length ? addReview(history, data.assignmentStatus, data, now) : undefined,
+          updatedAt: now,
+        })
+        .where(eq(courseProgress.id, progressId))
+        .returning();
+      return results[0] || null;
+    });
   }
 
   public async findProgressById(progressId: string) {
@@ -234,6 +251,7 @@ export class AdminAssignmentsRepository {
         videoFeedback: courseProgress.videoFeedback,
         codeSubmitted: courseProgress.codeSubmitted,
         codeSubmittedStatus: courseProgress.codeSubmittedStatus,
+        assignmentHistory: courseProgress.assignmentHistory,
         updatedAt: courseProgress.updatedAt,
         content: {
           id: contentLibrary.id,
@@ -275,6 +293,7 @@ export class AdminAssignmentsRepository {
         videoFeedback: row.videoFeedback,
         codeSubmitted: row.codeSubmitted,
         codeSubmittedStatus: row.codeSubmittedStatus,
+        assignmentHistory: getAssignmentHistory(row),
         updatedAt: row.updatedAt,
         content: row.content,
       }));
@@ -305,6 +324,7 @@ export class AdminAssignmentsRepository {
         videoFeedback: courseProgress.videoFeedback,
         codeSubmitted: courseProgress.codeSubmitted,
         codeSubmittedStatus: courseProgress.codeSubmittedStatus,
+        assignmentHistory: courseProgress.assignmentHistory,
         updatedAt: courseProgress.updatedAt,
         createdAt: courseProgress.createdAt,
         user: {
@@ -331,6 +351,7 @@ export class AdminAssignmentsRepository {
       .where(and(eq(courseProgress.id, progressId), isNotNull(courseProgress.assignmentStatus)))
       .limit(1);
 
-    return results[0] || null;
+    const row = results[0];
+    return row ? { ...row, assignmentHistory: getAssignmentHistory(row) } : null;
   }
 }

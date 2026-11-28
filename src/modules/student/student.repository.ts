@@ -3,6 +3,7 @@ import { batchEnrollments, batches, batchSections, batchContent, contentLibrary,
 import { eq, and, asc, sql, desc } from 'drizzle-orm';
 import { recalculateEnrollmentAggregates } from '../enrollments/enrollment-aggregates.js';
 import { computeTimeCredit, deriveAssignmentStatus, computeProgressState, normalizeVideoDurationSeconds, type ProgressStatus } from './video-progress.util.js';
+import { getAssignmentHistory, canSubmitNow, addSubmission } from './assignment-history.util.js';
 
 export class StudentRepository {
   public async findEnrolledCourses(userId: string) {
@@ -116,6 +117,7 @@ export class StudentRepository {
           videoFeedback: courseProgress.videoFeedback,
           codeSubmitted: courseProgress.codeSubmitted,
           codeSubmittedStatus: courseProgress.codeSubmittedStatus,
+          assignmentHistory: courseProgress.assignmentHistory,
           updatedAt: courseProgress.updatedAt,
         }
       })
@@ -184,6 +186,7 @@ export class StudentRepository {
         type: contentLibrary.type,
         xp: contentLibrary.xp,
         assignmentStatus: courseProgress.assignmentStatus,
+        assignmentHistory: courseProgress.assignmentHistory,
         progressId: courseProgress.id,
         progressStatus: courseProgress.status,
         enrollment: {
@@ -409,60 +412,61 @@ export class StudentRepository {
       codeSubmitted?: string | null;
     }
   ) {
-    const existing = await db
-      .select({ id: courseProgress.id, assignmentStatus: courseProgress.assignmentStatus })
-      .from(courseProgress)
-      .where(and(
-        eq(courseProgress.enrollmentId, enrollmentId),
-        eq(courseProgress.batchContentId, batchContentId)
-      ))
-      .limit(1);
+    return db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(courseProgress)
+        .where(and(
+          eq(courseProgress.enrollmentId, enrollmentId),
+          eq(courseProgress.batchContentId, batchContentId)
+        ))
+        .limit(1)
+        .for('update');
 
-    const wasSubmitted = existing.length > 0 && 
-      (existing[0].assignmentStatus === 'submitted' || 
-       existing[0].assignmentStatus === 'under review' || 
-       existing[0].assignmentStatus === 'approved' || 
-       existing[0].assignmentStatus === 'rejected');
+      const history = getAssignmentHistory(existing);
+      // Checked again under the row lock so two requests cannot both use the last attempt
+      if (existing?.assignmentStatus && !canSubmitNow(existing.assignmentStatus, history)) {
+        throw new Error('Access denied: This assignment cannot be submitted again');
+      }
 
-    const results = await db
-      .insert(courseProgress)
-      .values({
-        userId,
-        enrollmentId,
-        batchContentId,
-        timeSpent: 0,
+      // A field that is not sent keeps what was submitted before
+      const pick = (sent: string | null | undefined, stored: string | null | undefined) =>
+        sent !== undefined ? sent : stored ?? null;
+      const submission = {
+        githubLink: pick(data.githubLink, existing?.githubLink),
+        deployedLink: pick(data.deployedLink, existing?.deployedLink),
+        userRemark: pick(data.userRemark, existing?.userRemark),
+        codeSubmitted: pick(data.codeSubmitted, existing?.codeSubmitted),
+      };
+
+      const values = {
         progress: 100,
-        status: 'completed',
-        githubLink: data.githubLink,
-        deployedLink: data.deployedLink,
-        userRemark: data.userRemark,
-        codeSubmitted: data.codeSubmitted,
-        assignmentStatus: 'submitted',
-      })
-      .onConflictDoUpdate({
-        target: [courseProgress.enrollmentId, courseProgress.batchContentId],
-        set: {
-          progress: 100,
-          status: 'completed',
-          githubLink: data.githubLink,
-          deployedLink: data.deployedLink,
-          userRemark: data.userRemark,
-          codeSubmitted: data.codeSubmitted,
-          assignmentStatus: 'submitted',
-          updatedAt: new Date(),
-        }
-      })
-      .returning();
+        status: 'completed' as const,
+        ...submission,
+        assignmentStatus: 'submitted' as const,
+        assignmentHistory: addSubmission(history, submission, new Date()),
+      };
 
-    // Award 20 XP on initial assignment submission
-    if (!wasSubmitted) {
-      await db
-        .update(users)
-        .set({ xp: sql`${users.xp} + 20` })
-        .where(eq(users.id, userId));
-    }
+      const results = await tx
+        .insert(courseProgress)
+        .values({ userId, enrollmentId, batchContentId, timeSpent: 0, ...values })
+        .onConflictDoUpdate({
+          target: [courseProgress.enrollmentId, courseProgress.batchContentId],
+          // The earlier review now lives in the history; the row shows the new, unreviewed attempt
+          set: { ...values, teacherRemark: null, videoFeedback: null, codeSubmittedStatus: null, updatedAt: new Date() },
+        })
+        .returning();
 
-    return results[0];
+      // Award 20 XP on initial assignment submission
+      if (history.length === 0) {
+        await tx
+          .update(users)
+          .set({ xp: sql`${users.xp} + 20` })
+          .where(eq(users.id, userId));
+      }
+
+      return results[0];
+    });
   }
 
   public async getStudentPayments(userId: string) {

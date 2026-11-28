@@ -6,6 +6,7 @@ import type { StudentProgressInput, StudentAssignmentInput, UpdateProfileInput }
 import { AdminLiveSessionsRepository } from '../admin/live-sessions/admin-live-sessions.repository.js';
 import { generateBunnySignedUrl } from '../../utils/bunny-token.util.js';
 import { isEnrollmentBlocked, BLOCKED_ENROLLMENT_MESSAGE } from '../enrollments/enrollment-access.js';
+import { getAssignmentHistory, canSubmitNow, canResubmit } from './assignment-history.util.js';
 
 export class StudentService {
   private studentRepository: StudentRepository;
@@ -176,6 +177,9 @@ export class StudentService {
           assignmentStatus,
           teacherRemark: item.progress?.teacherRemark || null,
           videoFeedback: item.progress?.videoFeedback || null,
+          assignmentHistory: getAssignmentHistory(item.progress),
+          canResubmit: item.canSubmitAssignment !== false
+            && canResubmit(assignmentStatus, getAssignmentHistory(item.progress)),
         }
       };
 
@@ -546,8 +550,11 @@ export class StudentService {
       assignmentStatus: details.assignmentStatus,
       status: details.progressStatus,
     });
-    if (effectiveAssignmentStatus !== 'pending') {
-      throw new Error('Access denied: You can only submit when assignment status is pending');
+    const history = getAssignmentHistory(details);
+    if (!canSubmitNow(effectiveAssignmentStatus, history)) {
+      throw new Error(effectiveAssignmentStatus === 'rejected'
+        ? 'Access denied: You have already used your resubmission for this assignment'
+        : 'Access denied: You can only submit when assignment status is pending or rejected');
     }
 
     const enrollment = details.enrollment;

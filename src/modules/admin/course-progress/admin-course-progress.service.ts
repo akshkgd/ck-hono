@@ -7,6 +7,7 @@ import { EnrollmentRepository } from '../../enrollments/enrollment.repository.js
 import { BatchContentRepository } from '../../batch-content/batch-content.repository.js';
 import { isLessonOverdue, getLessonDueDate, getSectionDueDate } from '../../student/overdue.util.js';
 import { deriveAssignmentStatus } from '../../student/video-progress.util.js';
+import { getAssignmentHistory } from '../../student/assignment-history.util.js';
 
 function sanitizeString(val: string | null | undefined): string | null {
   if (!val) return null;
@@ -154,6 +155,7 @@ export class AdminCourseProgressService {
           assignmentStatus: item.progress?.assignmentStatus || null,
           teacherRemark: item.progress?.teacherRemark || null,
           videoFeedback: item.progress?.videoFeedback || null,
+          assignmentHistory: getAssignmentHistory(item.progress),
         }
       };
 

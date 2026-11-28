@@ -1,4 +1,5 @@
 import { pgTable, uuid, varchar, text, smallint, boolean, integer, jsonb, timestamp, pgEnum, date, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import type { AssignmentAttempt } from '../modules/student/assignment-history.util.js';
 
 export const occupationTypeEnum = pgEnum('occupation_type', ['student', 'professional', 'academic', 'other']);
 export const roleEnum = pgEnum('role', ['student', 'admin', 'user', 'moderator', 'teacher']);
@@ -217,6 +218,8 @@ export const courseProgress = pgTable('course_progress', {
   videoFeedback: text('video_feedback'),
   codeSubmitted: text('code_submitted'),
   codeSubmittedStatus: codeSubmittedStatusEnum('code_submitted_status'),
+  // One entry per submission (see assignment-history.util.ts); the columns above hold the latest one
+  assignmentHistory: jsonb('assignment_history').$type<AssignmentAttempt[]>(),
   lastWatchedPosition: integer('last_watched_position').default(0).notNull(),
   // Server-side timestamp of the last heartbeat; anchors time credit so pings never overlap.
   lastPingAt: timestamp('last_ping_at'),
