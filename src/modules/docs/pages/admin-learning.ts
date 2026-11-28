@@ -102,7 +102,7 @@ export const adminLiveSessions: Page = {
       path: '/admin/live-sessions/attendance',
       access: 'admin',
       title: 'Record attendance (admin)',
-      desc: 'Same behavior as the [public attendance call](/docs/v2/public#public-attendance), but identifies the learner by email and requires an admin session.',
+      desc: 'Same behavior as the [public attendance call](/docs/public#public-attendance), but identifies the learner by email and requires an admin session.',
       body: [
         p('email', 'email', 'required', 'Learner email.'),
         p('liveSessionId', 'uuid', 'required', 'Session.'),

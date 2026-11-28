@@ -33,21 +33,20 @@ export const home: Page = {
   items: [
     html(`
 <div class="grid gap-3 sm:grid-cols-2">
-  ${card('/docs/v2/getting-started', 'Getting started', 'Base URL, versioning, CORS, headers, conventions.')}
-  ${card('/docs/v2/auth', 'Authentication', 'Email OTP and password sign-in, sessions, bearer tokens.')}
-  ${card('/docs/v2/errors', 'Errors', 'Response envelope, validation errors, status codes.')}
-  ${card('/docs/v2/student/courses', 'Student APIs', 'Courses, content access, progress heartbeats, assignments.')}
-  ${card('/docs/v2/payments/razorpay', 'Payments', 'Razorpay order, verify and webhook flow.')}
-  ${card('/docs/v2/admin/users', 'Admin APIs', 'Users, batches, content, enrollments, reports, tooling.')}
-  ${card('/docs/v2/reference/access-control', 'Access control', 'Which routes require auth, and which currently do not.')}
-  ${card('/docs/v2/reference/database', 'Database', 'Tables, columns and enums.')}
+  ${card('/docs/getting-started', 'Getting started', 'Base URL, versioning, CORS, headers, conventions.')}
+  ${card('/docs/auth', 'Authentication', 'Email OTP and password sign-in, sessions, bearer tokens.')}
+  ${card('/docs/errors', 'Errors', 'Response envelope, validation errors, status codes.')}
+  ${card('/docs/student/courses', 'Student APIs', 'Courses, content access, progress heartbeats, assignments.')}
+  ${card('/docs/payments/razorpay', 'Payments', 'Razorpay order, verify and webhook flow.')}
+  ${card('/docs/admin/users', 'Admin APIs', 'Users, batches, content, enrollments, reports, tooling.')}
+  ${card('/docs/reference/access-control', 'Access control', 'Which routes require auth, and which currently do not.')}
+  ${card('/docs/reference/database', 'Database', 'Tables, columns and enums.')}
 </div>`),
     section('at-a-glance', 'At a glance', `
 <ul>
   <li><strong>Stack:</strong> Hono on Node, PostgreSQL via Drizzle, Better Auth for sessions, BullMQ + Redis for background jobs.</li>
   <li><strong>Base URL:</strong> <code class="ic">https://api.codekaro.in/v1</code> (the same router is also served at <code class="ic">/api</code>).</li>
   <li><strong>Roles:</strong> <code class="ic">student</code> (default) and <code class="ic">admin</code> are the ones the API acts on. The role enum also has <code class="ic">user</code>, <code class="ic">moderator</code> and <code class="ic">teacher</code>.</li>
-  <li><strong>Legacy docs:</strong> the old single-page reference is still available at <a href="/docs">/docs</a>, but it still describes <code class="ic">/v1/auth/register</code> and <code class="ic">/v1/auth/login</code>, which no longer exist. Use these pages instead.</li>
 </ul>`),
   ],
 };
@@ -67,15 +66,15 @@ export const gettingStarted: Page = {
 <tr><td><code class="ic">/v1/auth/*</code> and <code class="ic">/api/auth/*</code></td><td>Better Auth. <code class="ic">/v1/auth</code> is rewritten to <code class="ic">/api/auth</code> internally.</td></tr>
 <tr><td><code class="ic">/health</code>, <code class="ic">/v1/health</code></td><td>Health checks, no auth.</td></tr>
 <tr><td><code class="ic">/migration/*</code></td><td>Legacy migration endpoints (also mounted at <code class="ic">/v1/migration</code>).</td></tr>
-<tr><td><code class="ic">/docs</code>, <code class="ic">/docs/v2</code>, <code class="ic">/playground</code>, <code class="ic">/changelog</code>, <code class="ic">/student-docs</code></td><td>HTML pages.</td></tr>
-<tr><td><code class="ic">/admin/logs</code>, <code class="ic">/admin/terminal</code>, <code class="ic">/admin/fix-enrollment-totals</code>, <code class="ic">/migration-status</code></td><td>Server-rendered admin tools. The API calls they make are listed under <a href="/docs/v2/admin/logs">Logs</a>, <a href="/docs/v2/admin/terminal">Terminal</a> and <a href="/docs/v2/admin/course-progress">Course progress</a>.</td></tr>
+<tr><td><code class="ic">/docs</code>, <code class="ic">/playground</code>, <code class="ic">/changelog</code></td><td>HTML pages.</td></tr>
+<tr><td><code class="ic">/admin/logs</code>, <code class="ic">/admin/terminal</code>, <code class="ic">/admin/fix-enrollment-totals</code>, <code class="ic">/migration-status</code></td><td>Server-rendered admin tools. The API calls they make are listed under <a href="/docs/admin/logs">Logs</a>, <a href="/docs/admin/terminal">Terminal</a> and <a href="/docs/admin/course-progress">Course progress</a>.</td></tr>
 </tbody></table></div>`),
     section('requests', 'Making requests', `
 <ul>
   <li>Send and receive <code class="ic">application/json</code>. Responses are gzip-compressed when the client accepts it.</li>
   <li>IDs are UUIDs. Date-only fields use <code class="ic">YYYY-MM-DD</code>; timestamps are ISO 8601 in UTC.</li>
   <li>Money is an <strong>integer number of rupees</strong> everywhere in this API. Razorpay works in paise, and the conversion (×100 / ÷100) happens inside the payment service.</li>
-  <li>Authenticated calls accept either the Better Auth session cookie (<code class="ic">credentials: 'include'</code>) or <code class="ic">Authorization: Bearer &lt;session token&gt;</code>. See <a href="/docs/v2/auth">Authentication</a>.</li>
+  <li>Authenticated calls accept either the Better Auth session cookie (<code class="ic">credentials: 'include'</code>) or <code class="ic">Authorization: Bearer &lt;session token&gt;</code>. See <a href="/docs/auth">Authentication</a>.</li>
   <li>Every response carries an <code class="ic">X-Request-Id</code> header. Quote it when reporting a problem; 500 responses also include it in the body as <code class="ic">requestId</code>.</li>
 </ul>`),
     section('cors', 'CORS', `
@@ -94,7 +93,7 @@ export const gettingStarted: Page = {
 </ul>`),
     section('side-effects', 'Side effects of calling the API', `
 <ul>
-  <li><strong>Streaks and activity.</strong> Any authenticated request under <code class="ic">/v1</code> updates the user's <code class="ic">lastActiveAt</code> and daily streak, throttled to once per 15 minutes per user through a Redis lock. See <a href="/docs/v2/reference/architecture">Architecture</a>.</li>
+  <li><strong>Streaks and activity.</strong> Any authenticated request under <code class="ic">/v1</code> updates the user's <code class="ic">lastActiveAt</code> and daily streak, throttled to once per 15 minutes per user through a Redis lock. See <a href="/docs/reference/architecture">Architecture</a>.</li>
   <li><strong>Emails are queued, never sent inline.</strong> Enrollment, payment and grading flows add jobs to BullMQ; the worker process delivers them.</li>
   <li><strong>Session location.</strong> Country and city are stored on the session from <code class="ic">cf-ipcountry</code> / <code class="ic">cf-ipcity</code> (or <code class="ic">x-country</code>, <code class="ic">x-city</code>) headers.</li>
 </ul>`),
@@ -166,7 +165,7 @@ export const auth: Page = {
   <li>The sign-in response includes the session token, and the <code class="ic">set-auth-token</code> response header also carries it.</li>
   <li><strong>Role and status are always read from the database</strong>, not from the cookie, so changing a user's role takes effect on their next request.</li>
   <li>The default sign-in is a <strong>4-digit email OTP</strong>. Passwords are supported through Better Auth's email and password flow.</li>
-  <li>A student who completes a Razorpay payment is signed in automatically (<a href="/docs/v2/payments/razorpay">Payments</a>).</li>
+  <li>A student who completes a Razorpay payment is signed in automatically (<a href="/docs/payments/razorpay">Payments</a>).</li>
 </ul>
 <div class="callout warn"><strong>Removed endpoints.</strong> <code class="ic">POST /v1/auth/register</code>, <code class="ic">POST /v1/auth/login</code> and the Redis refresh-token flow described in the legacy docs are gone. Calls to those paths fall through to Better Auth and fail.</div>`),
     section('better-auth', 'Better Auth endpoints', `

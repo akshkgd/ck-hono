@@ -16,7 +16,7 @@ import {
   userRow,
 } from './shared.js';
 
-const adminIntro = `<p>Every endpoint on this page requires an <strong>admin session</strong>: a valid session whose database role is <code class="ic">admin</code>. Failures are <code class="ic">401</code> (no session) or <code class="ic">403</code> (not an admin). See <a href="/docs/v2/errors">Errors</a>.</p>`;
+const adminIntro = `<p>Every endpoint on this page requires an <strong>admin session</strong>: a valid session whose database role is <code class="ic">admin</code>. Failures are <code class="ic">401</code> (no session) or <code class="ic">403</code> (not an admin). See <a href="/docs/errors">Errors</a>.</p>`;
 
 const pg = (total = 42, page = 1, limit = 10) => ({ page, limit, total });
 
@@ -435,7 +435,7 @@ export const adminContentLibrary: Page = {
         p('contentType', "'primary' | 'secondary'", "default 'primary'", 'Class.'),
         p('desc', 'string | null', 'optional', 'Description.'),
         p('videoLink', 'string ≤ 255 | null', 'optional', 'Bunny CDN path or URL.'),
-        p('videoDuration', 'integer ≥ 0 | null', 'optional', 'Length. Treated as minutes when under 100, otherwise seconds (see [Architecture](/docs/v2/reference/architecture#progress)).'),
+        p('videoDuration', 'integer ≥ 0 | null', 'optional', 'Length. Treated as minutes when under 100, otherwise seconds (see [Architecture](/docs/reference/architecture#progress)).'),
         p('assignment', 'string | null', 'optional', 'Assignment brief.'),
         p('xp', 'integer ≥ 0 | null', 'optional', 'XP awarded on completion.'),
         p('solutionCode', 'string | null', 'optional', 'Reference solution.'),
@@ -485,7 +485,7 @@ export const adminBatchContent: Page = {
   <li><code class="ic">accessOn</code>: day number (counted from the learner's start) when the item unlocks. <code class="ic">0</code> means immediately.</li>
   <li><code class="ic">accessTill</code>: day number when it closes. <code class="ic">0</code> means never.</li>
   <li><code class="ic">accessOnDate</code> / <code class="ic">accessTillDate</code>: the same, as calendar dates.</li>
-  <li><code class="ic">canSubmitAssignment</code>: whether learners can submit work for the item. See the rules in <a href="/docs/v2/student/courses#rules">Courses &amp; learning</a>.</li>
+  <li><code class="ic">canSubmitAssignment</code>: whether learners can submit work for the item. See the rules in <a href="/docs/student/courses#rules">Courses &amp; learning</a>.</li>
 </ul>`),
     ep({
       id: 'search',

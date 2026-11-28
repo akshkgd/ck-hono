@@ -117,7 +117,7 @@ export function getChangelogHtml(): string {
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">GET</span>
                 <span class="text-zinc-200 font-semibold">/v1/student/courses/:batchId</span>
               </div>
-              <a href="/student-docs#endpoint-student-course-details" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/student/courses#course-details" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
           </div>
         </div>
@@ -160,21 +160,21 @@ export function getChangelogHtml(): string {
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">PUT</span>
                 <span class="text-zinc-200 font-semibold">/v1/student/profile</span>
               </div>
-              <a href="/student-docs#student-update-profile" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/student/account#update-profile" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">GET</span>
                 <span class="text-zinc-200 font-semibold">/v1/admin/course-progress/enrollments/:enrollmentId</span>
               </div>
-              <a href="/docs#user-batch-progress" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/admin/course-progress#enrollment" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">GET</span>
                 <span class="text-zinc-200 font-semibold">/v1/admin/assignments/enrollments/:enrollmentId</span>
               </div>
-              <a href="/docs#user-batch-assignments" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/admin/assignments#by-enrollment" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
           </div>
         </div>
@@ -217,35 +217,35 @@ export function getChangelogHtml(): string {
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">POST</span>
                 <span class="text-zinc-200 font-semibold">/v1/student/courses/content/progress</span>
               </div>
-              <a href="/student-docs#endpoint-student-progress-log" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/student/courses#progress-heartbeat" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">POST</span>
                 <span class="text-zinc-200 font-semibold">/v1/student/courses/content/:batchContentId/assignment</span>
               </div>
-              <a href="/student-docs#endpoint-student-submit-assignment" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/student/courses#submit-assignment" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">GET</span>
                 <span class="text-zinc-200 font-semibold">/v1/admin/assignments</span>
               </div>
-              <a href="/docs#assignments-list" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/admin/assignments#list" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">POST</span>
                 <span class="text-zinc-200 font-semibold">/v1/admin/batch-contents/bulk</span>
               </div>
-              <a href="/docs#batch-content-bulk-create" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/admin/batch-content#bulk" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
             <div class="bg-zinc-950/60 border border-zinc-900 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">POST</span>
                 <span class="text-zinc-200 font-semibold">/v1/admin/content-library</span>
               </div>
-              <a href="/docs#content-create" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
+              <a href="/docs/admin/content-library#create" class="text-[10px] text-indigo-400 hover:text-indigo-300 font-medium transition">View Docs →</a>
             </div>
           </div>
         </div>

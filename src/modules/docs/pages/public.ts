@@ -87,7 +87,7 @@ export const publicApi: Page = {
       bodyExample: { userId: SAMPLE.uuid, liveSessionId: SAMPLE.uuid2, status: 'left', durationSeconds: 420 },
       notes: [
         '`joined` leaves the row in `learning` with the time so far; `left` marks it `completed` and adds `durationSeconds` to `liveSessionTimeSpent`.',
-        'The admin variant, which identifies the learner by email, is [Record attendance](/docs/v2/admin/live-sessions#admin-attendance).',
+        'The admin variant, which identifies the learner by email, is [Record attendance](/docs/admin/live-sessions#admin-attendance).',
       ],
       response: { status: 200, example: { status: 'success', data: { status: 'completed', liveSessionTimeSpent: 720 } }, note: '`data` is the learner\'s progress row; only the fields above are shown.' },
       errors: [[400, '`durationSeconds` missing when status is `left`, or invalid ids.'], [404, '`Enrollment not found for this student and live session`.']],

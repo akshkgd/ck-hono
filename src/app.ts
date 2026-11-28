@@ -21,12 +21,10 @@ import adminBatchContentRouter from './modules/admin/batch-content/admin-batch-c
 import adminLogsRouter from './modules/admin/logs/admin-logs.route.js';
 import adminQueuesRouter from './modules/admin/queues/queues.route.js';
 import docsRouter from './modules/docs/docs.route.js';
-import docsV2Router from './modules/docs-v2/docs-v2.route.js';
 import changelogRouter from './modules/changelog/changelog.route.js';
 import playgroundRouter from './modules/playground/playground.route.js';
 import courseProgressRouter from './modules/course-progress/course-progress.route.js';
 import studentRouter from './modules/student/student.route.js';
-import studentDocsRouter from './modules/student-docs/student-docs.route.js';
 import adminProgressRouter from './modules/admin/course-progress/admin-course-progress.route.js';
 import adminAssignmentsRouter from './modules/admin/assignments/admin-assignments.route.js';
 import razorpayRouter from './modules/payments/razorpay.route.js';
@@ -145,11 +143,10 @@ app.route('/api', v1);
 app.route('/health', healthRouter);
 app.route('/migration', adminMigrationsRouter);
 app.route('/api/auth', authRouter);
-app.route('/docs/v2', docsV2Router);
 app.route('/docs', docsRouter);
 app.route('/changelog', changelogRouter);
 app.route('/playground', playgroundRouter);
-app.route('/student-docs', studentDocsRouter);
+app.get('/student-docs', (c) => c.redirect('/docs', 301));
 app.get('/admin/logs', (c) => c.html(renderLogsView()));
 // One-time repair page for enrollment totals (static HTML; all actions are admin-only API calls)
 app.get('/admin/fix-enrollment-totals', (c) => c.html(getAggregatesBackfillHtml()));

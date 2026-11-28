@@ -58,7 +58,7 @@ export type Item =
   | { kind: 'html'; html: string };
 
 export interface Page {
-  /** URL path under /docs/v2, no leading slash. Empty string = docs home. */
+  /** URL path under /docs, no leading slash. Empty string = docs home. */
   path: string;
   title: string;
   group: string;

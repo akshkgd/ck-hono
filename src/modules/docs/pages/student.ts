@@ -221,7 +221,7 @@ export const studentCourses: Page = {
         p('codeSubmitted', 'string', 'optional', 'Inline code answer (coding labs).'),
       ],
       bodyExample: { githubLink: 'https://github.com/asha/todo-app', deployedLink: 'https://todo.example.com', userRemark: 'Added dark mode too' },
-      notes: ['After saving, the enrollment progress is recalculated. Reviewers grade it through [Admin → Assignments](/docs/v2/admin/assignments#grade).'],
+      notes: ['After saving, the enrollment progress is recalculated. Reviewers grade it through [Admin → Assignments](/docs/admin/assignments#grade).'],
       response: { status: 200, example: { status: 'success', data: { ...progressRow, assignmentStatus: 'submitted', githubLink: 'https://github.com/asha/todo-app' } }, note: '`data` is the updated progress row.' },
       errors: [
         [400, '`Batch content not found`.'],
@@ -375,7 +375,7 @@ export const studentAccount: Page = {
       path: '/student/bugs',
       access: 'user',
       title: 'Report a bug',
-      desc: 'Files a bug report from the learner app. Staff triage it through [Admin → Bug reports](/docs/v2/admin/bugs).',
+      desc: 'Files a bug report from the learner app. Staff triage it through [Admin → Bug reports](/docs/admin/bugs).',
       body: [
         p('description', 'string ≥ 5', 'required', 'What went wrong.'),
         p('severity', "'low' | 'medium' | 'high' | 'critical'", "default 'medium'", 'Learner-estimated impact.'),
@@ -414,7 +414,7 @@ export const courseProgressLegacy: Page = {
   summary: 'Older progress endpoints. Prefer the heartbeat in Courses & learning; these skip the access rules and time-credit checks.',
   items: [
     section('warning', 'When to use these', `
-<div class="callout warn"><strong>Trusts the client.</strong> <code class="ic">POST /v1/course-progress</code> writes whatever <code class="ic">timeSpent</code>, <code class="ic">progress</code> and <code class="ic">status</code> it receives. It does not check payment status, content unlock rules or sequential learning, and it applies none of the server-side time-credit limits. Use <a href="/docs/v2/student/courses#progress-heartbeat">the student heartbeat</a> for the learner app.</div>`),
+<div class="callout warn"><strong>Trusts the client.</strong> <code class="ic">POST /v1/course-progress</code> writes whatever <code class="ic">timeSpent</code>, <code class="ic">progress</code> and <code class="ic">status</code> it receives. It does not check payment status, content unlock rules or sequential learning, and it applies none of the server-side time-credit limits. Use <a href="/docs/student/courses#progress-heartbeat">the student heartbeat</a> for the learner app.</div>`),
     ep({
       id: 'upsert-progress',
       method: 'POST',

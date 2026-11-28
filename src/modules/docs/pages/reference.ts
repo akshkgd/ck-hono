@@ -24,15 +24,15 @@ export const accessControl: Page = {
     section('matrix', 'Route groups', table(
       ['Route group', 'Access', 'Page'],
       [
-        [code('/v1/auth/*'), 'Public (Better Auth) ; <code class="ic">/me</code> needs a session', '<a href="/docs/v2/auth">Authentication</a>'],
-        [code('/v1/users/public'), code('/v1/batches/*/public') + ', ' + code('/v1/live-sessions/*') + ': <strong>public</strong>', '<a href="/docs/v2/public">Public APIs</a>'],
-        [code('/health*'), code('/v1') + ': <strong>public</strong>', '<a href="/docs/v2/health">Health</a>'],
-        [code('/v1/student/*'), code('/v1/course-progress/*') + ': <strong>signed-in user</strong>', '<a href="/docs/v2/student/courses">Student</a>'],
-        [code('/v1/payments/razorpay/create-order'), 'Optional session (guest allowed)', '<a href="/docs/v2/payments/razorpay">Payments</a>'],
-        [code('/v1/payments/razorpay/verify'), 'Public, signature-verified', '<a href="/docs/v2/payments/razorpay">Payments</a>'],
-        [code('/v1/payments/razorpay/webhook'), 'Public, HMAC-verified', '<a href="/docs/v2/payments/razorpay">Payments</a>'],
-        [code('/v1/admin/*') + ' (everything not listed below)', '<strong>Admin</strong>', '<a href="/docs/v2/admin/users">Admin</a>'],
-        [code('/v1/admin/terminal/*'), '<strong>Admin</strong> (free-form shell additionally needs <code class="ic">ADMIN_SHELL_ENABLED</code>)', '<a href="/docs/v2/admin/terminal">Terminal</a>'],
+        [code('/v1/auth/*'), 'Public (Better Auth) ; <code class="ic">/me</code> needs a session', '<a href="/docs/auth">Authentication</a>'],
+        [code('/v1/users/public'), code('/v1/batches/*/public') + ', ' + code('/v1/live-sessions/*') + ': <strong>public</strong>', '<a href="/docs/public">Public APIs</a>'],
+        [code('/health*'), code('/v1') + ': <strong>public</strong>', '<a href="/docs/health">Health</a>'],
+        [code('/v1/student/*'), code('/v1/course-progress/*') + ': <strong>signed-in user</strong>', '<a href="/docs/student/courses">Student</a>'],
+        [code('/v1/payments/razorpay/create-order'), 'Optional session (guest allowed)', '<a href="/docs/payments/razorpay">Payments</a>'],
+        [code('/v1/payments/razorpay/verify'), 'Public, signature-verified', '<a href="/docs/payments/razorpay">Payments</a>'],
+        [code('/v1/payments/razorpay/webhook'), 'Public, HMAC-verified', '<a href="/docs/payments/razorpay">Payments</a>'],
+        [code('/v1/admin/*') + ' (everything not listed below)', '<strong>Admin</strong>', '<a href="/docs/admin/users">Admin</a>'],
+        [code('/v1/admin/terminal/*'), '<strong>Admin</strong> (free-form shell additionally needs <code class="ic">ADMIN_SHELL_ENABLED</code>)', '<a href="/docs/admin/terminal">Terminal</a>'],
       ]
     )),
     section('unprotected', 'Routes with no authentication', `
@@ -40,15 +40,15 @@ export const accessControl: Page = {
 ${table(
   ['Route', 'What anyone can do', 'Page'],
   [
-    [code('/v1/admin/logs/*'), 'Read, download, clear and delete server log files. Logs may include request metadata.', '<a href="/docs/v2/admin/logs">Logs</a>'],
-    [code('/v1/admin/queues/*'), 'Enqueue email, crawler and migration jobs; read queue metrics and the audit log.', '<a href="/docs/v2/admin/queues">Job queues</a>'],
-    [code('/v1/admin/migrations/*') + ', ' + code('/v1/migration/*') + ', ' + code('/migration/*'), 'Insert bulk users, batches, enrollments and payments; read live DB counts; clear audit logs.', '<a href="/docs/v2/admin/migrations">Migration</a>'],
-    [code('/v1/emails/*'), 'Queue arbitrary emails (to any address) using the platform\'s sender; read the email job log.', '<a href="/docs/v2/admin/email">Email</a>'],
-    [code('/v1/admin/email-settings'), 'Read and change notification toggles, including the master switch that also stops login codes.', '<a href="/docs/v2/admin/email">Email</a>'],
-    [code('/v1/auth/debug-session'), 'Echoes all request headers (including any credentials sent) and writes them to the log.', '<a href="/docs/v2/auth#debug-session">Authentication</a>'],
+    [code('/v1/admin/logs/*'), 'Read, download, clear and delete server log files. Logs may include request metadata.', '<a href="/docs/admin/logs">Logs</a>'],
+    [code('/v1/admin/queues/*'), 'Enqueue email, crawler and migration jobs; read queue metrics and the audit log.', '<a href="/docs/admin/queues">Job queues</a>'],
+    [code('/v1/admin/migrations/*') + ', ' + code('/v1/migration/*') + ', ' + code('/migration/*'), 'Insert bulk users, batches, enrollments and payments; read live DB counts; clear audit logs.', '<a href="/docs/admin/migrations">Migration</a>'],
+    [code('/v1/emails/*'), 'Queue arbitrary emails (to any address) using the platform\'s sender; read the email job log.', '<a href="/docs/admin/email">Email</a>'],
+    [code('/v1/admin/email-settings'), 'Read and change notification toggles, including the master switch that also stops login codes.', '<a href="/docs/admin/email">Email</a>'],
+    [code('/v1/auth/debug-session'), 'Echoes all request headers (including any credentials sent) and writes them to the log.', '<a href="/docs/auth#debug-session">Authentication</a>'],
   ]
 )}
-<p>Server-rendered pages that are <em>pages only</em> (their API calls are protected): ${code('/admin/terminal')}, ${code('/admin/fix-enrollment-totals')}. The ${code('/admin/logs')} page is open too, and so are ${code('/migration-status')}, ${code('/docs')}, ${code('/playground')}, ${code('/changelog')} and ${code('/student-docs')}.</p>
+<p>Server-rendered pages that are <em>pages only</em> (their API calls are protected): ${code('/admin/terminal')}, ${code('/admin/fix-enrollment-totals')}. The ${code('/admin/logs')} page is open too, and so are ${code('/migration-status')}, ${code('/docs')}, ${code('/playground')} and ${code('/changelog')}.</p>
 <p>A typical fix is to add <code class="ic">router.use('*', authMiddleware(), adminMiddleware())</code> to those routers, as the other admin routers do.</p>`),
   ],
 };
@@ -307,7 +307,7 @@ ${table(
   <li><code class="ic">longest_streak</code> is the maximum ever reached.</li>
 </ul>`),
     section('video', 'Video delivery', `
-<p>Videos are served from a Bunny CDN pull zone. Playback URLs are signed with HMAC-SHA256 token authentication and expire after <strong>3 hours</strong>. Only links on the configured pull-zone host are signed; other links are returned unchanged. Signed URLs are returned by <a href="/docs/v2/student/courses#content-access">content access</a> and the admin content-library search.</p>`),
+<p>Videos are served from a Bunny CDN pull zone. Playback URLs are signed with HMAC-SHA256 token authentication and expire after <strong>3 hours</strong>. Only links on the configured pull-zone host are signed; other links are returned unchanged. Signed URLs are returned by <a href="/docs/student/courses#content-access">content access</a> and the admin content-library search.</p>`),
     section('enrollment-lifecycle', 'Enrollment lifecycle', `
 <ol>
   <li>An enrollment starts with <code class="ic">paymentStatus: "created"</code>, <code class="ic">status: 0</code> (checkout or an admin).</li>

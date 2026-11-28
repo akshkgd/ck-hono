@@ -81,7 +81,6 @@ export function getEmailPreviewHtml(): string {
         <span class="text-zinc-50 font-normal tracking-wide text-sm font-mono">dev docs / email preview</span>
       </div>
       <div class="flex items-center space-x-3">
-        <a href="/docs/implement" class="text-xs text-zinc-400 hover:text-zinc-50 transition border border-zinc-800 px-3 py-1.5 rounded-lg bg-zinc-900 font-mono">Implement Guide</a>
         <a href="/docs" class="text-xs text-zinc-400 hover:text-zinc-50 transition border border-zinc-800 px-3 py-1.5 rounded-lg bg-zinc-900 font-mono">← API Docs</a>
       </div>
     </div>

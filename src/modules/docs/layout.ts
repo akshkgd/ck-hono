@@ -13,7 +13,7 @@ import {
   type Param,
 } from './kit.js';
 
-export const DOCS_ROOT = '/docs/v2';
+export const DOCS_ROOT = '/docs';
 
 export const GROUP_ORDER = [
   'Getting started',
@@ -112,7 +112,7 @@ function renderEndpoint(e: Endpoint): string {
     .join('');
   const warn =
     e.access === 'open-admin'
-      ? `<div class="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"><strong>No authentication.</strong> This route sits under an admin-style URL but the router does not apply <code class="ic">authMiddleware</code> / <code class="ic">adminMiddleware</code>. Anyone who can reach the API can call it. See <a class="underline" href="/docs/v2/reference/access-control">Access control</a>.</div>`
+      ? `<div class="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"><strong>No authentication.</strong> This route sits under an admin-style URL but the router does not apply <code class="ic">authMiddleware</code> / <code class="ic">adminMiddleware</code>. Anyone who can reach the API can call it. See <a class="underline" href="/docs/reference/access-control">Access control</a>.</div>`
       : '';
   const resp = e.response
     ? `<div class="mt-5"><h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Response <span class="ml-1 font-mono ${statusClass(e.response.status)}">${e.response.status}</span></h4>${e.response.note ? `<p class="text-sm text-slate-600 dark:text-slate-300">${md(e.response.note)}</p>` : ''}${e.response.example !== undefined ? jsonBlock(e.response.example, 'Example') : ''}</div>`
@@ -428,7 +428,7 @@ export function renderPage(page: Page, pages: Page[], searchIndex: SearchEntry[]
         ${onThisPage(page)}
         <div class="mt-6">${body}</div>
         ${pager(pages, page)}
-        <footer class="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-400 dark:border-slate-800">Generated from the backend source. Legacy docs remain at <a class="underline" href="/docs">/docs</a>.</footer>
+        <footer class="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-400 dark:border-slate-800">Generated from the backend source.</footer>
       </div>
     </main>
   </div>

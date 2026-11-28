@@ -110,6 +110,6 @@ export const razorpay: Page = {
       errors: [[400, '`Invalid webhook signature` or `Razorpay webhook secret not configured`. Razorpay retries non-2xx responses.']],
     }),
     section('test', 'Testing', `
-<p>Use Razorpay test keys (<code class="ic">RAZORPAY_KEY_ID</code> starting <code class="ic">rzp_test_</code>) and Razorpay's test cards. The <a href="/playground">Playground</a> can exercise the create-order call. See <a href="/docs/v2/reference/environment">Environment</a> for the required variables.</p>`),
+<p>Use Razorpay test keys (<code class="ic">RAZORPAY_KEY_ID</code> starting <code class="ic">rzp_test_</code>) and Razorpay's test cards. The <a href="/playground">Playground</a> can exercise the create-order call. See <a href="/docs/reference/environment">Environment</a> for the required variables.</p>`),
   ],
 };

@@ -1,7 +1,7 @@
 import { ep, p, SAMPLE, section, type Page } from '../kit.js';
 
 const openWarning = (what: string) =>
-  `<div class="callout warn"><strong>${what} has no authentication.</strong> The router does not apply the session or admin middleware, so anyone who can reach the API can call these routes. Put them behind a network rule or add <code class="ic">authMiddleware(), adminMiddleware()</code>. Details in <a href="/docs/v2/reference/access-control">Access control</a>.</div>`;
+  `<div class="callout warn"><strong>${what} has no authentication.</strong> The router does not apply the session or admin middleware, so anyone who can reach the API can call these routes. Put them behind a network rule or add <code class="ic">authMiddleware(), adminMiddleware()</code>. Details in <a href="/docs/reference/access-control">Access control</a>.</div>`;
 
 const successEnvelope = `<p>These endpoints use <code class="ic">{ "success": true, ... }</code> rather than <code class="ic">{ "status": "success" }</code>.</p>`;
 
@@ -24,7 +24,7 @@ export const adminEmail: Page = {
 ${openWarning('Everything on this page')}
 ${successEnvelope}
 <ul>
-  <li>Sending never blocks the request. Each call adds a job to the BullMQ <code class="ic">email-queue</code> and returns <strong>202</strong>. The <a href="/docs/v2/reference/architecture#workers">email worker</a> renders the template and sends it over SMTP (5 attempts, exponential backoff starting at 2 s, up to 15 jobs in parallel and 50 emails per second).</li>
+  <li>Sending never blocks the request. Each call adds a job to the BullMQ <code class="ic">email-queue</code> and returns <strong>202</strong>. The <a href="/docs/reference/architecture#workers">email worker</a> renders the template and sends it over SMTP (5 attempts, exponential backoff starting at 2 s, up to 15 jobs in parallel and 50 emails per second).</li>
   <li><code class="ic">queued: false</code> with <code class="ic">jobId: null</code> means the job was <strong>skipped</strong> because a notification toggle is off (see <a href="#settings">Email settings</a>).</li>
   <li>Without SMTP credentials the service runs in <strong>mock mode</strong>: nothing is sent, and <a href="#health">SMTP health</a> reports <code class="ic">mode: "Mock/Dev"</code>.</li>
   <li>Validation failures are the route-level Zod shape (<code class="ic">{ success: false, error: ... }</code>, status 400).</li>
@@ -175,14 +175,14 @@ export const adminQueues: Page = {
   items: [
     section('intro', 'About', `
 ${openWarning('The queue router')}
-<p>Three BullMQ queues exist: <code class="ic">email-queue</code>, <code class="ic">crawler-queue</code> and <code class="ic">migration-queue</code>. See <a href="/docs/v2/reference/architecture#workers">Architecture</a> for retry and concurrency settings. Enqueue calls return <strong>202</strong>.</p>`),
+<p>Three BullMQ queues exist: <code class="ic">email-queue</code>, <code class="ic">crawler-queue</code> and <code class="ic">migration-queue</code>. See <a href="/docs/reference/architecture#workers">Architecture</a> for retry and concurrency settings. Enqueue calls return <strong>202</strong>.</p>`),
     ep({
       id: 'enqueue-email',
       method: 'POST',
       path: '/admin/queues/email',
       access: 'open-admin',
       title: 'Enqueue an email job',
-      desc: 'Low-level email enqueue. Prefer the typed [email endpoints](/docs/v2/admin/email).',
+      desc: 'Low-level email enqueue. Prefer the typed [email endpoints](/docs/admin/email).',
       body: [
         p('to', 'string | string[]', 'required', 'Recipient(s).'),
         p('subject', 'string', 'required', 'Subject line.'),
