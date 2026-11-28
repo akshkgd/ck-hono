@@ -1,5 +1,6 @@
 import { StudentRepository } from './student.repository.js';
 import { deriveAssignmentStatus } from './video-progress.util.js';
+import { isLessonOverdue } from './overdue.util.js';
 import { UserRepository } from '../users/user.repository.js';
 import type { StudentProgressInput, StudentAssignmentInput, UpdateProfileInput } from './student.validation.js';
 import { AdminLiveSessionsRepository } from '../admin/live-sessions/admin-live-sessions.repository.js';
@@ -133,6 +134,12 @@ export class StudentService {
         lastVideoItem = item;
       }
 
+      const assignmentStatus = deriveAssignmentStatus({
+        canSubmitAssignment: item.canSubmitAssignment,
+        assignmentStatus: item.progress?.assignmentStatus,
+        status: item.progress?.status,
+      });
+
       const itemMapped = {
         id: item.id,
         contentId: item.contentId,
@@ -144,6 +151,15 @@ export class StudentService {
         accessTillDate: item.accessTillDate,
         canSubmitAssignment: item.canSubmitAssignment,
         isSequentiallyLocked,
+        isOverdue: isLessonOverdue({
+          batchType: enrollment.batchType,
+          daysPassed,
+          accessOn: item.accessOn,
+          accessOnDate: item.accessOnDate,
+          status: item.progress?.status,
+          canSubmitAssignment: item.canSubmitAssignment,
+          assignmentStatus,
+        }),
         type: 'content_library',
         content: {
           ...item.content,
@@ -157,11 +173,7 @@ export class StudentService {
           githubLink: item.progress?.githubLink || null,
           deployedLink: item.progress?.deployedLink || null,
           DeployedLink: item.progress?.deployedLink || null,
-          assignmentStatus: deriveAssignmentStatus({
-            canSubmitAssignment: item.canSubmitAssignment,
-            assignmentStatus: item.progress?.assignmentStatus,
-            status: item.progress?.status,
-          }),
+          assignmentStatus,
           teacherRemark: item.progress?.teacherRemark || null,
           videoFeedback: item.progress?.videoFeedback || null,
         }
@@ -181,6 +193,7 @@ export class StudentService {
         sectionId: sessionItem.sectionId,
         order: sessionItem.order,
         isSequentiallyLocked: false,
+        isOverdue: false,
         type: 'live_session',
         content: {
           title: sessionItem.topic,
@@ -228,8 +241,15 @@ export class StudentService {
       contents: sectionsMap.get(String(section.id)) || [],
     }));
 
+    // Overdue lessons grouped by chapter; they also stay in their normal sections
+    const overdue = sectionsWithContents
+      .map(section => ({ ...section, contents: section.contents.filter(item => item.isOverdue) }))
+      .filter(section => section.contents.length > 0);
+    const overdueUnassigned = unassignedContents.filter(item => item.isOverdue);
+    const totalOverdueLessons = overdue.reduce((sum, section) => sum + section.contents.length, 0) + overdueUnassigned.length;
 
     return {
+      totalOverdueLessons,
       enrollment: {
         id: enrollment.id,
         status: enrollment.status,
@@ -245,6 +265,10 @@ export class StudentService {
         amountRemaining: Math.max(0, (enrollment.amountPayable || 0) - (enrollment.amountPaid || 0)),
         sequentialLearning: enrollment.sequentialLearning || false,
         sequentialLearningWithAssignments: enrollment.sequentialLearningWithAssignments || false,
+      },
+      overdue: {
+        sections: overdue,
+        unassignedContents: overdueUnassigned,
       },
       sections: sectionsWithContents,
       ...(unassignedContents.length > 0 ? { unassignedContents } : {}),
