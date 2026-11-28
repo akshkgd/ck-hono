@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { StudentService } from './student.service.js';
-import { isLessonOverdue, type OverdueInput } from './overdue.util.js';
+import { isLessonOverdue, getLessonDueDate, getSectionDueDate, type OverdueInput, type DueDateInput } from './overdue.util.js';
 
 const lesson = (fields: Partial<OverdueInput> = {}): OverdueInput => ({
   batchType: 'mentorship', daysPassed: 14, accessOn: 7, status: 'not_started', canSubmitAssignment: false, ...fields,
@@ -41,6 +41,39 @@ describe('isLessonOverdue', () => {
   });
 });
 
+describe('due dates', () => {
+  const startDate = new Date('2026-06-01T06:00:00.000Z');
+  const due = (fields: Partial<DueDateInput> = {}) => getLessonDueDate({
+    batchType: 'mentorship', startDate, daysPassed: 0, accessOn: 0, today: startDate, ...fields,
+  });
+
+  it.each([[0, '2026-06-08'], [7, '2026-06-15'], [14, '2026-06-22'], [30, '2026-07-08']])(
+    'accessOn %i is due on %s', (accessOn, expected) => {
+      expect(due({ accessOn })).toBe(expected);
+    });
+
+  it('uses the app timezone for the calendar date', () => {
+    expect(due({ startDate: new Date('2026-06-01T20:00:00.000Z') })).toBe('2026-06-09');
+  });
+
+  it('is null outside mentorship', () => {
+    expect(due({ batchType: 'cohort' })).toBeNull();
+  });
+
+  it('is never later than today once overrideAccessDays has made it due', () => {
+    expect(due({ accessOn: 14, daysPassed: 40 })).toBe('2026-06-01');
+  });
+
+  it('is never earlier than the opening date', () => {
+    expect(due({ accessOnDate: '2026-07-01' })).toBe('2026-07-01');
+  });
+
+  it('takes the last lesson for a section', () => {
+    expect(getSectionDueDate(['2026-06-15', '2026-06-22', null, '2026-06-08'])).toBe('2026-06-22');
+    expect(getSectionDueDate([])).toBeNull();
+  });
+});
+
 describe('StudentService.getCourseDetails - overdue lessons', () => {
   const daysAgo = (days: number) => new Date(Date.now() - days * 86400 * 1000 - 60_000);
 
@@ -77,10 +110,20 @@ describe('StudentService.getCourseDetails - overdue lessons', () => {
     expect(result.unassignedContents?.map((c) => [c.id, c.isOverdue])).toEqual([['loose', true]]);
   });
 
+  it('dates each section by its last lesson', async () => {
+    const result = await details('mentorship');
+    const inDays = (days: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' })
+      .format(new Date(daysAgo(14).getTime() + days * 86400 * 1000));
+
+    // s1 holds accessOn 7 and 0; s2 holds accessOn 10
+    expect(result.sections.map((s) => s.dueDate)).toEqual([inDays(14), inDays(17)]);
+  });
+
   it('reports nothing for other batch types', async () => {
     const result = await details('cohort');
 
     expect(result.totalOverdueLessons).toBe(0);
+    expect(result.sections.map((s) => s.dueDate)).toEqual([null, null]);
     expect(result.sections[0].contents.every((c) => c.isOverdue === false)).toBe(true);
   });
 });

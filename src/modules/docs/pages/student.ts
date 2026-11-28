@@ -92,6 +92,7 @@ export const studentCourses: Page = {
         'Items whose section is missing are returned in `unassignedContents`, which is omitted when empty.',
         '**Overdue (`mentorship` batches only).** A lesson is overdue when `daysPassed >= accessOn + 7` and it is not done. Done means `completed` and, if `canSubmitAssignment` is on, an assignment has been submitted (any status other than `pending`). Sequentially locked and expired lessons still count; a lesson whose `accessOnDate` is in the future and live sessions never do.',
         'Every item has `isOverdue`, and `totalOverdueLessons` is how many are `true`. Other batch types get `false` and `0`.',
+        '**Section `dueDate`** (`YYYY-MM-DD`, in the `TIMEZONE` setting, default `Asia/Kolkata`): the latest lesson due date in the section, where a lesson is due on the start date plus `accessOn + 7` days, moved later to `accessOnDate` if that is after it, and no later than today once `overrideAccessDays` has made it due. It is set whether or not the lessons are done. `null` for other batch types and for sections without course lessons (live sessions are ignored).',
         '`DeployedLink` is a duplicate of `deployedLink` kept for older clients.',
       ],
       response: {
@@ -122,6 +123,7 @@ export const studentCourses: Page = {
                 title: 'Getting started',
                 batchId: SAMPLE.uuid,
                 order: 1,
+                dueDate: null,
                 contents: [
                   {
                     id: SAMPLE.uuid,

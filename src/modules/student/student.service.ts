@@ -1,6 +1,6 @@
 import { StudentRepository } from './student.repository.js';
 import { deriveAssignmentStatus } from './video-progress.util.js';
-import { isLessonOverdue } from './overdue.util.js';
+import { isLessonOverdue, getLessonDueDate, getSectionDueDate } from './overdue.util.js';
 import { UserRepository } from '../users/user.repository.js';
 import type { StudentProgressInput, StudentAssignmentInput, UpdateProfileInput } from './student.validation.js';
 import { AdminLiveSessionsRepository } from '../admin/live-sessions/admin-live-sessions.repository.js';
@@ -236,10 +236,25 @@ export class StudentService {
     }
     unassignedContents.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-    const sectionsWithContents = sections.map(section => ({
-      ...section,
-      contents: sectionsMap.get(String(section.id)) || [],
-    }));
+    const sectionsWithContents = sections.map(section => {
+      const items = sectionsMap.get(String(section.id)) || [];
+      // Live sessions have no `accessOn`, so only course lessons set the due date
+      const lessonDueDates = items
+        .filter(item => item.type === 'content_library')
+        .map(item => getLessonDueDate({
+          batchType: enrollment.batchType,
+          startDate,
+          daysPassed,
+          accessOn: item.accessOn,
+          accessOnDate: item.accessOnDate,
+        }));
+
+      return {
+        ...section,
+        dueDate: getSectionDueDate(lessonDueDates),
+        contents: items,
+      };
+    });
 
     const totalOverdueLessons = [...sectionsWithContents.flatMap(section => section.contents), ...unassignedContents]
       .filter(item => item.isOverdue).length;
