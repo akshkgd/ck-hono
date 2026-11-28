@@ -213,9 +213,11 @@ export class AdminCourseProgressRepository {
         amountPaid: batchEnrollments.amountPaid,
         courseStartDate: batches.startDate,
         userId: batchEnrollments.userId,
+        lastActiveAt: users.lastActiveAt,
         batch: {
           id: batches.id,
           name: batches.name,
+          type: batches.type,
           topic: batches.topic,
           description: batches.description,
           slug: batches.slug,
@@ -226,6 +228,7 @@ export class AdminCourseProgressRepository {
       })
       .from(batchEnrollments)
       .innerJoin(batches, eq(batchEnrollments.batchId, batches.id))
+      .innerJoin(users, eq(batchEnrollments.userId, users.id))
       .where(eq(batchEnrollments.id, enrollmentId))
       .limit(1);
     return results[0];

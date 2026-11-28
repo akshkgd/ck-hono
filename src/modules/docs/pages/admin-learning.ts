@@ -261,7 +261,12 @@ export const adminCourseProgress: Page = {
       title: 'Progress of an enrollment',
       desc: 'The enrollment (with computed access window, `daysPassed` and `isAccessActive`) and every batch content item with this learner\'s progress.',
       pathParams: [idParam('enrollmentId', 'Enrollment id.')],
-      response: { status: 200, example: { status: 'success', data: { enrollment: { id: SAMPLE.uuid2, daysPassed: 11, isAccessActive: true, accessTill: '2027-11-12' }, sections: [] } }, note: 'Shape is indicative.' },
+      notes: [
+        '`lastActiveAt` is when the learner last made a signed-in request. It is updated at intervals, not on every request, and a learner with no activity shows when the account row was created.',
+        '`isOverdue`, `totalOverdueLessons` and each section\'s `dueDate` follow the same rules as the [learner course view](/docs/student/courses#course-details): `mentorship` batches only, otherwise `false`, `0` and `null`.',
+        'Those use the learner\'s start date (start, else paid, else created date). `enrollment.daysPassed` also falls back to the batch start date, so the two can differ for an enrollment with no start or paid date.',
+      ],
+      response: { status: 200, example: { status: 'success', data: { totalOverdueLessons: 1, lastActiveAt: SAMPLE.iso, enrollment: { id: SAMPLE.uuid2, daysPassed: 14, isAccessActive: true, accessTill: '2027-11-12' }, sections: [{ id: SAMPLE.uuid3, title: 'Getting started', order: 1, dueDate: '2026-11-26', contents: [{ id: SAMPLE.uuid, accessOn: 7, isOverdue: true }] }] } }, note: 'Shape is indicative.' },
       errors: [[400, '`Enrollment not found`.']],
     }),
     ep({

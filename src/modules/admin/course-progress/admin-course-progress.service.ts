@@ -5,6 +5,8 @@ import { backfillEnrollmentAggregates } from '../../enrollments/enrollment-aggre
 import { calculateDateRange } from '../../../utils/date-range.js';
 import { EnrollmentRepository } from '../../enrollments/enrollment.repository.js';
 import { BatchContentRepository } from '../../batch-content/batch-content.repository.js';
+import { isLessonOverdue, getLessonDueDate, getSectionDueDate } from '../../student/overdue.util.js';
+import { deriveAssignmentStatus } from '../../student/video-progress.util.js';
 
 function sanitizeString(val: string | null | undefined): string | null {
   if (!val) return null;
@@ -72,7 +74,7 @@ export class AdminCourseProgressService {
       throw new Error('Enrollment not found');
     }
 
-    const { courseStartDate, batch, userId, ...enrollmentDetails } = enrollment;
+    const { courseStartDate, batch, userId, lastActiveAt, ...enrollmentDetails } = enrollment;
     const now = new Date();
     const startedAtDate = enrollmentDetails.startedAt ? new Date(enrollmentDetails.startedAt) : null;
     const paidAtDate = enrollmentDetails.paidAt ? new Date(enrollmentDetails.paidAt) : null;
@@ -95,6 +97,13 @@ export class AdminCourseProgressService {
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endDateMidnight = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
     const isAccessActive = todayMidnight.getTime() <= endDateMidnight.getTime();
+
+    // Overdue and due dates must match what the learner sees, whose start date has no course-start fallback
+    const learnerStartDate = startedAtDate || paidAtDate || new Date(enrollmentDetails.createdAt);
+    const learnerDaysPassed = Math.max(
+      Math.floor((now.getTime() - learnerStartDate.getTime()) / (1000 * 60 * 60 * 24)),
+      enrollmentDetails.overrideAccessDays ?? 0
+    );
 
     // Fetch sections and content in parallel
     const [sections, contents] = await Promise.all([
@@ -122,6 +131,19 @@ export class AdminCourseProgressService {
         accessOnDate: item.accessOnDate,
         accessTillDate: item.accessTillDate,
         canSubmitAssignment: item.canSubmitAssignment,
+        isOverdue: isLessonOverdue({
+          batchType: batch.type,
+          daysPassed: learnerDaysPassed,
+          accessOn: item.accessOn,
+          accessOnDate: item.accessOnDate,
+          status: item.progress?.status,
+          canSubmitAssignment: item.canSubmitAssignment,
+          assignmentStatus: deriveAssignmentStatus({
+            canSubmitAssignment: item.canSubmitAssignment,
+            assignmentStatus: item.progress?.assignmentStatus,
+            status: item.progress?.status,
+          }),
+        }),
         content: item.content,
         progress: {
           status: progressStatus,
@@ -143,12 +165,27 @@ export class AdminCourseProgressService {
       }
     }
 
-    const sectionsWithContents = sections.map(section => ({
-      ...section,
-      contents: sectionsMap.get(String(section.id)) || [],
-    }));
+    const sectionsWithContents = sections.map(section => {
+      const items = sectionsMap.get(String(section.id)) || [];
+      return {
+        ...section,
+        dueDate: getSectionDueDate(items.map(item => getLessonDueDate({
+          batchType: batch.type,
+          startDate: learnerStartDate,
+          daysPassed: learnerDaysPassed,
+          accessOn: item.accessOn,
+          accessOnDate: item.accessOnDate,
+        }))),
+        contents: items,
+      };
+    });
+
+    const totalOverdueLessons = [...sectionsWithContents.flatMap(section => section.contents), ...unassignedContents]
+      .filter(item => item.isOverdue).length;
 
     return {
+      totalOverdueLessons,
+      lastActiveAt,
       batch,
       enrollment: {
         id: enrollmentDetails.id,
