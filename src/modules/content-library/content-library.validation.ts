@@ -3,21 +3,27 @@ import { z } from 'zod';
 export const contentLibraryTypeSchema = z.enum(['video', 'coding lab', 'assignment', 'article']);
 export const contentTypeClassSchema = z.enum(['primary', 'secondary']);
 
-export const createContentLibrarySchema = z.object({
+// No defaults here: Zod keeps them through .partial(), so an update would reset unsent fields
+const contentLibraryFields = z.object({
   title: z.string().min(1).max(255),
   desc: z.string().optional().nullable(),
   type: contentLibraryTypeSchema,
-  contentType: contentTypeClassSchema.default('primary'),
+  contentType: contentTypeClassSchema,
   videoLink: z.string().max(255).optional().nullable(),
   videoDuration: z.number().int().nonnegative().optional().nullable(),
   assignment: z.string().optional().nullable(),
   xp: z.number().int().nonnegative().optional().nullable(),
   solutionCode: z.string().optional().nullable(),
   hints: z.any().optional().nullable(),
-  metadata: z.record(z.string(), z.any()).default({}),
+  metadata: z.record(z.string(), z.any()),
 });
 
-export const updateContentLibrarySchema = createContentLibrarySchema.partial();
+export const createContentLibrarySchema = contentLibraryFields.extend({
+  contentType: contentLibraryFields.shape.contentType.default('primary'),
+  metadata: contentLibraryFields.shape.metadata.default({}),
+});
+
+export const updateContentLibrarySchema = contentLibraryFields.partial();
 
 export const contentLibrarySearchQuerySchema = z.object({
   q: z.string().default(''),

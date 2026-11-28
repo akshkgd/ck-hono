@@ -2,20 +2,27 @@ import { z } from 'zod';
 
 export const paymentPurposeSchema = z.enum(['enrollment', 'renewal', 'certificate', 'upgrade', 'refund']);
 
-export const createPaymentSchema = z.object({
+// No defaults here: Zod keeps them through .partial(), so an update would reset unsent fields
+const paymentFields = z.object({
   batchEnrollmentId: z.string(),
   amount: z.number().int(),
   paidAt: z.string().refine((val) => !val || !isNaN(Date.parse(val)), 'Must be valid date/time').optional().nullable(),
   paymentMethod: z.string().max(100).optional().nullable(),
   transactionId: z.string().max(255).optional().nullable(),
   invoiceId: z.string().max(255).optional().nullable(),
-  purpose: paymentPurposeSchema.default('enrollment'),
-  isGstApplicable: z.boolean().default(true),
+  purpose: paymentPurposeSchema,
+  isGstApplicable: z.boolean(),
   remarks: z.string().optional().nullable(),
-  metadata: z.record(z.string(), z.any()).default({}),
+  metadata: z.record(z.string(), z.any()),
 });
 
-export const updatePaymentSchema = createPaymentSchema.partial();
+export const createPaymentSchema = paymentFields.extend({
+  purpose: paymentFields.shape.purpose.default('enrollment'),
+  isGstApplicable: paymentFields.shape.isGstApplicable.default(true),
+  metadata: paymentFields.shape.metadata.default({}),
+});
+
+export const updatePaymentSchema = paymentFields.partial();
 
 export const paymentSearchQuerySchema = z.object({
   q: z.string().default(''),
