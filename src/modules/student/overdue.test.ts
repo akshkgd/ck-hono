@@ -66,23 +66,21 @@ describe('StudentService.getCourseDetails - overdue lessons', () => {
     return service.getCourseDetails('user-1', 'batch-1');
   };
 
-  it('returns the total first, flags each lesson and lists the overdue ones by chapter', async () => {
+  it('returns the total first and flags each lesson', async () => {
     const result = await details('mentorship');
 
     expect(Object.keys(result)[0]).toBe('totalOverdueLessons');
     expect(result.totalOverdueLessons).toBe(2);
-    expect(result.overdue.sections.map((s) => [s.id, s.contents.map((c) => c.id)])).toEqual([['s1', ['late']]]);
-    expect(result.overdue.unassignedContents.map((c) => c.id)).toEqual(['loose']);
-    // Lessons stay in their normal sections
+    expect(result).not.toHaveProperty('overdue');
     expect(result.sections[0].contents.map((c) => [c.id, c.isOverdue])).toEqual([['late', true], ['done', false]]);
     expect(result.sections[1].contents.map((c) => [c.id, c.isOverdue])).toEqual([['upcoming', false]]);
+    expect(result.unassignedContents?.map((c) => [c.id, c.isOverdue])).toEqual([['loose', true]]);
   });
 
   it('reports nothing for other batch types', async () => {
     const result = await details('cohort');
 
     expect(result.totalOverdueLessons).toBe(0);
-    expect(result.overdue).toEqual({ sections: [], unassignedContents: [] });
     expect(result.sections[0].contents.every((c) => c.isOverdue === false)).toBe(true);
   });
 });

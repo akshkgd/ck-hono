@@ -91,7 +91,7 @@ export const studentCourses: Page = {
         '`assignmentStatus` is derived: a completed video with assignments enabled reports `pending` even if no status was stored.',
         'Items whose section is missing are returned in `unassignedContents`, which is omitted when empty.',
         '**Overdue (`mentorship` batches only).** A lesson is overdue when `daysPassed >= accessOn + 7` and it is not done. Done means `completed` and, if `canSubmitAssignment` is on, an assignment has been submitted (any status other than `pending`). Sequentially locked and expired lessons still count; a lesson whose `accessOnDate` is in the future and live sessions never do.',
-        '`totalOverdueLessons` is the overdue count. Every item has `isOverdue`; overdue ones also appear in `overdue.sections` (grouped by chapter, only chapters that have any) or `overdue.unassignedContents`, and stay in their normal place. Other batch types get `0` and empty lists.',
+        'Every item has `isOverdue`, and `totalOverdueLessons` is how many are `true`. Other batch types get `false` and `0`.',
         '`DeployedLink` is a duplicate of `deployedLink` kept for older clients.',
       ],
       response: {
@@ -116,7 +116,6 @@ export const studentCourses: Page = {
               sequentialLearning: true,
               sequentialLearningWithAssignments: false,
             },
-            overdue: { sections: [], unassignedContents: [] },
             sections: [
               {
                 id: SAMPLE.uuid3,

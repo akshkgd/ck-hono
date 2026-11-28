@@ -241,12 +241,8 @@ export class StudentService {
       contents: sectionsMap.get(String(section.id)) || [],
     }));
 
-    // Overdue lessons grouped by chapter; they also stay in their normal sections
-    const overdue = sectionsWithContents
-      .map(section => ({ ...section, contents: section.contents.filter(item => item.isOverdue) }))
-      .filter(section => section.contents.length > 0);
-    const overdueUnassigned = unassignedContents.filter(item => item.isOverdue);
-    const totalOverdueLessons = overdue.reduce((sum, section) => sum + section.contents.length, 0) + overdueUnassigned.length;
+    const totalOverdueLessons = [...sectionsWithContents.flatMap(section => section.contents), ...unassignedContents]
+      .filter(item => item.isOverdue).length;
 
     return {
       totalOverdueLessons,
@@ -265,10 +261,6 @@ export class StudentService {
         amountRemaining: Math.max(0, (enrollment.amountPayable || 0) - (enrollment.amountPaid || 0)),
         sequentialLearning: enrollment.sequentialLearning || false,
         sequentialLearningWithAssignments: enrollment.sequentialLearningWithAssignments || false,
-      },
-      overdue: {
-        sections: overdue,
-        unassignedContents: overdueUnassigned,
       },
       sections: sectionsWithContents,
       ...(unassignedContents.length > 0 ? { unassignedContents } : {}),
