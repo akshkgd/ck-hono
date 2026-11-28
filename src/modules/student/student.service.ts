@@ -4,6 +4,7 @@ import { UserRepository } from '../users/user.repository.js';
 import type { StudentProgressInput, StudentAssignmentInput, UpdateProfileInput } from './student.validation.js';
 import { AdminLiveSessionsRepository } from '../admin/live-sessions/admin-live-sessions.repository.js';
 import { generateBunnySignedUrl } from '../../utils/bunny-token.util.js';
+import { isEnrollmentBlocked, BLOCKED_ENROLLMENT_MESSAGE } from '../enrollments/enrollment-access.js';
 
 export class StudentService {
   private studentRepository: StudentRepository;
@@ -39,7 +40,7 @@ export class StudentService {
       }
 
       const endDateMidnight = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
-      const isAccessActive = todayMidnight.getTime() <= endDateMidnight.getTime();
+      const isAccessActive = !isEnrollmentBlocked(course.status) && todayMidnight.getTime() <= endDateMidnight.getTime();
 
       return {
         ...course,
@@ -59,6 +60,9 @@ export class StudentService {
     }
     if (enrollment.paymentStatus !== 'captured') {
       throw new Error('Access denied: Course requires a captured enrollment payment');
+    }
+    if (isEnrollmentBlocked(enrollment.status)) {
+      throw new Error(BLOCKED_ENROLLMENT_MESSAGE);
     }
 
     const startedAtDate = enrollment.startedAt ? new Date(enrollment.startedAt) : null;
@@ -273,6 +277,9 @@ export class StudentService {
       if (enrollment.paymentStatus !== 'captured') {
         throw new Error('Access denied: Course requires a captured enrollment payment');
       }
+      if (isEnrollmentBlocked(enrollment.status)) {
+        throw new Error(BLOCKED_ENROLLMENT_MESSAGE);
+      }
 
       const startedAtDate = enrollment.startedAt ? new Date(enrollment.startedAt) : null;
       const paidAtDate = enrollment.paidAt ? new Date(enrollment.paidAt) : null;
@@ -331,6 +338,9 @@ export class StudentService {
 
     if (enrollment.paymentStatus !== 'captured') {
       throw new Error('Access denied: Course requires a captured enrollment payment');
+    }
+    if (isEnrollmentBlocked(enrollment.status)) {
+      throw new Error(BLOCKED_ENROLLMENT_MESSAGE);
     }
 
     const startedAtDate = enrollment.startedAt ? new Date(enrollment.startedAt) : null;
@@ -455,6 +465,9 @@ export class StudentService {
     if (enrollment.paymentStatus !== 'captured') {
       throw new Error('Access denied: Course requires a captured enrollment payment');
     }
+    if (isEnrollmentBlocked(enrollment.status)) {
+      throw new Error(BLOCKED_ENROLLMENT_MESSAGE);
+    }
 
     // Reuse the details already fetched above. Once the student has actually started this content
     // (a row that is not just a placeholder, e.g. the 'not_started' row created by unlock-assignments),
@@ -513,6 +526,9 @@ export class StudentService {
 
     if (enrollment.paymentStatus !== 'captured') {
       throw new Error('Access denied: Course requires a captured enrollment payment');
+    }
+    if (isEnrollmentBlocked(enrollment.status)) {
+      throw new Error(BLOCKED_ENROLLMENT_MESSAGE);
     }
 
     const access = await this.checkContentAccess(userId, batchContentId);

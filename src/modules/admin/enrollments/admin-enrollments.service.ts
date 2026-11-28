@@ -72,13 +72,15 @@ export class AdminEnrollmentsService {
         couponCode,
         remark,
         amountPaid: input.amountPaid ?? 0,
-        paidAt: input.paidAt ? new Date(input.paidAt) : null,
+        paidAt: input.paidAt
+          ? new Date(input.paidAt)
+          : (input.paymentStatus === 'captured' && (input.amountPaid ?? 0) > 0 ? new Date() : null),
         certificateGeneratedAt: input.certificateGeneratedAt ? new Date(input.certificateGeneratedAt) : null,
         startedAt: input.startedAt ? new Date(input.startedAt) : null,
       }, tx);
 
-      // Automatically create a matching transaction in batch_enrollment_payments if amountPaid > 0
-      if (newEnrollment.amountPaid > 0) {
+      // The payments table holds only money actually received, so a row is added only when captured
+      if (newEnrollment.paymentStatus === 'captured' && newEnrollment.amountPaid > 0) {
         let paymentExists = false;
         if (transactionId) {
           const existingPayment = await this.paymentRepository.findByTransactionId(transactionId, tx);
@@ -100,15 +102,6 @@ export class AdminEnrollmentsService {
             remarks: newEnrollment.remark || 'Logged automatically on enrollment creation',
           }, tx);
         }
-
-        // Recalculate to ensure everything, including status, is perfectly in sync
-        await this.enrollmentRepository.recalculateAmountPaid(newEnrollment.id, tx);
-        
-        // Fetch the updated enrollment to return it with the updated state
-        const updatedEnrollment = await this.enrollmentRepository.findById(newEnrollment.id, tx);
-        if (updatedEnrollment) {
-          return updatedEnrollment;
-        }
       }
 
       return newEnrollment;
@@ -116,6 +109,7 @@ export class AdminEnrollmentsService {
 
     // Queue background notification emails for the student (unless explicitly disabled)
     try {
+      // The admin decides through `notifyUser`; payment and enrollment status do not affect it
       if (input.notifyUser !== false && user && batch && user.email) {
         const studentName = user.name || user.email.split('@')[0];
         const courseName = batch.name || 'Cohort Batch';
@@ -274,25 +268,39 @@ export class AdminEnrollmentsService {
         throw new Error('Failed to update enrollment');
       }
 
-      // Automatically synchronize transaction logs if amountPaid is modified directly
-      if (input.amountPaid !== undefined && input.amountPaid !== enrollment.amountPaid) {
-        const diff = input.amountPaid - enrollment.amountPaid;
-        if (diff !== 0) {
+      // Keep the payments table in step with money actually received or returned
+      const amountChanged = input.amountPaid !== undefined && input.amountPaid !== enrollment.amountPaid;
+      const switchedToCaptured = input.paymentStatus === 'captured' && enrollment.paymentStatus !== 'captured';
+
+      if (amountChanged || switchedToCaptured) {
+        const netPaid = await this.paymentRepository.getNetPaid(id, tx);
+        const diff = updated.amountPaid - netPaid;
+        const isNewMoney = diff > 0 && updated.paymentStatus === 'captured';
+        // A refund can only return money the ledger holds, whatever the status now is
+        const isRefund = diff < 0 && amountChanged && netPaid > 0;
+
+        if (isNewMoney || isRefund) {
+          // The first payment of an enrollment can carry the ids saved on it earlier
+          let paymentTransactionId = transactionId || (netPaid === 0 ? enrollment.transactionId : null);
+          if (paymentTransactionId && await this.paymentRepository.findByTransactionId(paymentTransactionId, tx)) {
+            paymentTransactionId = null;
+          }
+
           await this.paymentRepository.create({
             batchEnrollmentId: id,
             amount: Math.abs(diff),
             paidAt: input.paidAt ? new Date(input.paidAt) : new Date(),
             paymentMethod: paymentMethod || enrollment.paymentMethod || 'Manual',
-            transactionId: transactionId || `tx-update-${id}-${Date.now()}`,
-            invoiceId: invoiceId || `inv-update-${id}-${Date.now()}`,
+            transactionId: paymentTransactionId || `tx-update-${id}-${Date.now()}`,
+            invoiceId: invoiceId || (netPaid === 0 ? enrollment.invoiceId : null) || `inv-update-${id}-${Date.now()}`,
             purpose: diff > 0 ? 'enrollment' : 'refund',
             isGstApplicable: true,
-            remarks: remark || `Logged automatically on enrollment update (amountPaid changed from ${enrollment.amountPaid} to ${input.amountPaid})`,
+            remarks: remark || `Logged automatically on enrollment update (amount received changed from ${netPaid} to ${updated.amountPaid})`,
           }, tx);
-          
-          // Recalculate enrollment total & status
-          await this.enrollmentRepository.recalculateAmountPaid(id, tx);
-          
+
+          // Recalculate the enrollment total; the payment status stays as the admin set it
+          await this.enrollmentRepository.recalculateAmountPaid(id, tx, { keepStatus: true });
+
           // Return refreshed enrollment
           const refreshed = await this.enrollmentRepository.findById(id, tx);
           if (refreshed) {

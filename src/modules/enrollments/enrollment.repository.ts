@@ -271,7 +271,12 @@ export class EnrollmentRepository {
       .where(eq(batchEnrollments.userId, userId));
   }
 
-  public async recalculateAmountPaid(enrollmentId: string, tx: any = db): Promise<number> {
+  /** `keepStatus` is for admin actions: totals are updated, `paymentStatus` is left as the admin set it. */
+  public async recalculateAmountPaid(
+    enrollmentId: string,
+    tx: any = db,
+    options: { keepStatus?: boolean } = {}
+  ): Promise<number> {
     const enrollment = await tx
       .select({
         amountPayable: batchEnrollments.amountPayable,
@@ -311,6 +316,10 @@ export class EnrollmentRepository {
       newStatus = 'created';
     } else if (!hasPayments) {
       newStatus = 'created';
+    }
+
+    if (options.keepStatus) {
+      newStatus = enrollment.paymentStatus;
     }
 
     // Find the latest payment date to update paidAt if appropriate

@@ -188,6 +188,7 @@ export class StudentRepository {
         progressStatus: courseProgress.status,
         enrollment: {
           id: batchEnrollments.id,
+          status: batchEnrollments.status,
           paymentStatus: batchEnrollments.paymentStatus,
           startedAt: batchEnrollments.startedAt,
           paidAt: batchEnrollments.paidAt,
@@ -239,6 +240,7 @@ export class StudentRepository {
         sectionTitle: batchSections.title,
         enrollment: {
           id: batchEnrollments.id,
+          status: batchEnrollments.status,
           paymentStatus: batchEnrollments.paymentStatus,
           startedAt: batchEnrollments.startedAt,
           paidAt: batchEnrollments.paidAt,

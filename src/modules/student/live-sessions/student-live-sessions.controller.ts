@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { StudentRepository } from '../student.repository.js';
 import { AdminLiveSessionsRepository } from '../../admin/live-sessions/admin-live-sessions.repository.js';
+import { isEnrollmentBlocked, BLOCKED_ENROLLMENT_MESSAGE } from '../../enrollments/enrollment-access.js';
 
 export class StudentLiveSessionsController {
   private studentRepository = new StudentRepository();
@@ -30,6 +31,13 @@ export class StudentLiveSessionsController {
         return c.json({
           status: 'error',
           message: 'Access denied: Course requires a captured enrollment payment',
+        }, 403);
+      }
+
+      if (isEnrollmentBlocked(enrollment.status)) {
+        return c.json({
+          status: 'error',
+          message: BLOCKED_ENROLLMENT_MESSAGE,
         }, 403);
       }
 

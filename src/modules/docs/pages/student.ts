@@ -31,7 +31,7 @@ export const studentCourses: Page = {
   summary: 'Enrolled courses, course content, access checks, watch-time heartbeats and assignment submissions.',
   items: [
     section('rules', 'Access rules', `
-<p>Every endpoint here requires a session. Content endpoints also require the learner's enrollment to have <code class="ic">paymentStatus = "captured"</code>, otherwise they fail with <code class="ic">Access denied: Course requires a captured enrollment payment</code> (403 where noted, otherwise 400).</p>
+<p>Every endpoint here requires a session. Content endpoints also require the learner's enrollment to have <code class="ic">paymentStatus = "captured"</code>, otherwise they fail with <code class="ic">Access denied: Course requires a captured enrollment payment</code> (403 where noted, otherwise 400). A cancelled or suspended enrollment (<code class="ic">status</code> 2 or above) is refused even when captured, with <code class="ic">Access denied: Enrollment is cancelled or suspended</code>.</p>
 <p>Whether a specific content item is unlocked is decided by, in order:</p>
 <ol>
   <li><strong>Enrollment expiry.</strong> <code class="ic">accessTill</code>, or one year after the start date when it is not set. Past that: <code class="ic">Course access has expired</code>.</li>

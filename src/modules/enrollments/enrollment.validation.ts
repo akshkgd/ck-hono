@@ -4,17 +4,18 @@ export const enrollmentTypeSchema = z.enum(['oneTime', 'Subscription', 'free']);
 export const paymentStatusSchema = z.enum(['captured', 'failed', 'created', 'refunded']);
 export const subscriptionStatusSchema = z.enum(['active', 'expired', 'pending']);
 
-export const createEnrollmentSchema = z.object({
+// Fields without defaults: Zod keeps defaults through .partial(), which would reset unsent fields on update
+const enrollmentFieldsSchema = z.object({
   userId: z.string().uuid(),
   batchId: z.string(),
   amountPayable: z.number().int().nonnegative().optional().nullable(),
-  enrollmentType: enrollmentTypeSchema.default('oneTime'),
-  status: z.number().int().min(0).max(4).default(0),
-  progress: z.number().int().min(0).max(100).default(0),
-  timeSpentSeconds: z.number().int().nonnegative().default(0),
+  enrollmentType: enrollmentTypeSchema,
+  status: z.number().int().min(0).max(4),
+  progress: z.number().int().min(0).max(100),
+  timeSpentSeconds: z.number().int().nonnegative(),
   amountPaid: z.number().int().nonnegative().optional(),
   certificateFee: z.number().int().nonnegative().optional().nullable(),
-  paymentStatus: paymentStatusSchema.default('created'),
+  paymentStatus: paymentStatusSchema,
   paymentMethod: z.string().max(50).optional().nullable(),
   couponCode: z.string().max(100).optional().nullable(),
   transactionId: z.string().max(255).optional().nullable(),
@@ -35,11 +36,23 @@ export const createEnrollmentSchema = z.object({
   remark: z.string().optional().nullable(),
   sequentialLearning: z.boolean().optional().nullable(),
   sequentialLearningWithAssignments: z.boolean().optional().nullable(),
-  notifyUser: z.boolean().default(true).optional(),
-  metadata: z.record(z.string(), z.any()).default({}),
+  notifyUser: z.boolean().optional(),
+  metadata: z.record(z.string(), z.any()),
 });
 
-export const updateEnrollmentSchema = createEnrollmentSchema.partial();
+const { shape } = enrollmentFieldsSchema;
+
+export const createEnrollmentSchema = enrollmentFieldsSchema.extend({
+  enrollmentType: shape.enrollmentType.default('oneTime'),
+  status: shape.status.default(0),
+  progress: shape.progress.default(0),
+  timeSpentSeconds: shape.timeSpentSeconds.default(0),
+  paymentStatus: shape.paymentStatus.default('created'),
+  notifyUser: z.boolean().default(true).optional(),
+  metadata: shape.metadata.default({}),
+});
+
+export const updateEnrollmentSchema = enrollmentFieldsSchema.partial();
 
 export const enrollmentSearchQuerySchema = z.object({
   q: z.string().default(''),

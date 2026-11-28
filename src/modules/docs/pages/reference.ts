@@ -310,8 +310,9 @@ ${table(
 <p>Videos are served from a Bunny CDN pull zone. Playback URLs are signed with HMAC-SHA256 token authentication and expire after <strong>3 hours</strong>. Only links on the configured pull-zone host are signed; other links are returned unchanged. Signed URLs are returned by <a href="/docs/student/courses#content-access">content access</a> and the admin content-library search.</p>`),
     section('enrollment-lifecycle', 'Enrollment lifecycle', `
 <ol>
-  <li>An enrollment starts with <code class="ic">paymentStatus: "created"</code>, <code class="ic">status: 0</code> (checkout or an admin).</li>
-  <li>Payments are rows in <code class="ic">batch_enrollment_payments</code>. <code class="ic">amount_paid</code> is recalculated from them (refund-purpose rows are subtracted). Paid ≥ payable gives <code class="ic">captured</code>; a partial payment keeps it at <code class="ic">created</code>; a fully refunded one becomes <code class="ic">refunded</code>.</li>
+  <li>An enrollment starts with <code class="ic">paymentStatus: "created"</code>, <code class="ic">status: 0</code> at checkout. An admin <a href="/docs/admin/enrollments#create">creating one</a> can set both.</li>
+  <li>Payments are rows in <code class="ic">batch_enrollment_payments</code>. <code class="ic">amount_paid</code> is recalculated from them (refund-purpose rows are subtracted). For Razorpay payments, paid ≥ payable gives <code class="ic">captured</code>, a partial payment gives <code class="ic">created</code> and a full refund <code class="ic">refunded</code>. Admin actions never change the payment status on their own; the admin sets it.</li>
+  <li>Content access needs <code class="ic">captured</code> and a <code class="ic">status</code> below <code class="ic">2</code>.</li>
   <li>The Razorpay flow then sets <code class="ic">status: 1</code> and stamps <code class="ic">started_at</code>.</li>
   <li>Access runs until <code class="ic">access_till</code>, or one year from the start date when it is not set. A renewal payment extends it by one year from the later of the current expiry and today.</li>
 </ol>`),

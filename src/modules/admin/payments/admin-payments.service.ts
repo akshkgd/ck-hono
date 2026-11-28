@@ -86,7 +86,7 @@ export class AdminPaymentsService {
     });
 
     // Recalculate total amount paid on batch enrollment
-    await this.enrollmentRepository.recalculateAmountPaid(input.batchEnrollmentId);
+    await this.enrollmentRepository.recalculateAmountPaid(input.batchEnrollmentId, undefined, { keepStatus: true });
 
     return newPayment;
   }
@@ -161,9 +161,9 @@ export class AdminPaymentsService {
     }
 
     // Recalculate total amount paid on batch enrollment(s)
-    await this.enrollmentRepository.recalculateAmountPaid(updated.batchEnrollmentId);
+    await this.enrollmentRepository.recalculateAmountPaid(updated.batchEnrollmentId, undefined, { keepStatus: true });
     if (payment.batchEnrollmentId !== updated.batchEnrollmentId) {
-      await this.enrollmentRepository.recalculateAmountPaid(payment.batchEnrollmentId);
+      await this.enrollmentRepository.recalculateAmountPaid(payment.batchEnrollmentId, undefined, { keepStatus: true });
     }
 
     return updated;
@@ -177,7 +177,7 @@ export class AdminPaymentsService {
     await this.paymentRepository.delete(id);
 
     // Recalculate total amount paid on batch enrollment
-    await this.enrollmentRepository.recalculateAmountPaid(payment.batchEnrollmentId);
+    await this.enrollmentRepository.recalculateAmountPaid(payment.batchEnrollmentId, undefined, { keepStatus: true });
 
     return true;
   }

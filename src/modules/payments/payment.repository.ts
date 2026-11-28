@@ -67,6 +67,18 @@ export class PaymentRepository {
     return results[0] || null;
   }
 
+  /** Money currently held for an enrollment: payments minus refunds. */
+  public async getNetPaid(batchEnrollmentId: string, tx: any = db): Promise<number> {
+    const results = await tx
+      .select({
+        sum: sql<number>`coalesce(sum(case when ${batchEnrollmentPayments.purpose} = 'refund' then -${batchEnrollmentPayments.amount} else ${batchEnrollmentPayments.amount} end), 0)`,
+      })
+      .from(batchEnrollmentPayments)
+      .where(eq(batchEnrollmentPayments.batchEnrollmentId, batchEnrollmentId));
+
+    return Number(results[0]?.sum || 0);
+  }
+
   public async create(data: NewPayment, tx: any = db): Promise<Payment> {
     const results = await tx
       .insert(batchEnrollmentPayments)
