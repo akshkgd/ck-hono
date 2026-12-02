@@ -32,12 +32,16 @@ export const razorpay: Page = {
         p('email', 'email', 'required for guests', 'Guest checkout email. A student account is created automatically if none exists.'),
         p('phone', 'string 10–15', 'required for guests', 'Guest phone number.'),
         p('name', 'string ≤ 255', 'optional', 'Guest display name (defaults to the email prefix).'),
+        p('utmSource', 'string', 'optional', 'Marketing attribution, saved on a new `enrollment` order. `utm_source` is accepted too. Trimmed and cut to 100 characters.'),
+        p('utmMedium', 'string', 'optional', 'As `utmSource` (`utm_medium` also accepted); 100 characters.'),
+        p('utmCampaign', 'string', 'optional', 'As `utmSource` (`utm_campaign` also accepted); 150 characters.'),
       ],
       bodyExample: { paymentType: 'enrollment', batchId: SAMPLE.uuid, email: 'asha@example.com', phone: '9876543210', name: 'Asha Verma' },
       notes: [
         '**Amount.** `enrollment`: the enrollment\'s remaining balance (the batch price for a new one). `pending_payment`: `amountPayable - amountPaid`. `renew`: the batch `renewalFee`.',
         '**Guests.** With no session, `email` and `phone` are mandatory. An unknown email gets a new `student` user with a random password and unverified email; the caller is signed in after verification.',
         'Re-running `enrollment` for an unpaid enrollment reuses it instead of creating a duplicate.',
+        '**Attribution.** UTM values are stored on the enrollment (`utm_source`, `utm_medium`, `utm_campaign`) only for `paymentType: "enrollment"`. A reused enrollment keeps its first values and only gets fields that are still empty. Blank or non-text values are ignored and never fail the request.',
       ],
       response: {
         status: 201,

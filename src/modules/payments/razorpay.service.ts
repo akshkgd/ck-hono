@@ -97,6 +97,8 @@ export class RazorpayService {
     let enrollment: any;
     let targetBatch: any = null;
     let amountRupees = 0;
+    // Attribution to add to an existing enrollment (first touch is kept)
+    let utmToFill: { utmSource?: string; utmMedium?: string; utmCampaign?: string } = {};
 
     if (input.paymentType === 'enrollment') {
       const batchId = input.batchId!;
@@ -117,6 +119,11 @@ export class RazorpayService {
           throw new Error('You are already enrolled in this course');
         }
         enrollment = existingEnrollment;
+        utmToFill = {
+          ...(input.utmSource && !existingEnrollment.utmSource && { utmSource: input.utmSource }),
+          ...(input.utmMedium && !existingEnrollment.utmMedium && { utmMedium: input.utmMedium }),
+          ...(input.utmCampaign && !existingEnrollment.utmCampaign && { utmCampaign: input.utmCampaign }),
+        };
       } else {
         // Create new inactive enrollment
         enrollment = await this.enrollmentRepository.create({
@@ -127,6 +134,9 @@ export class RazorpayService {
           enrollmentType: 'oneTime',
           paymentStatus: 'created',
           status: 0,
+          utmSource: input.utmSource,
+          utmMedium: input.utmMedium,
+          utmCampaign: input.utmCampaign,
         });
       }
 
@@ -199,6 +209,7 @@ export class RazorpayService {
 
     // Update enrollment metadata with Razorpay details
     await this.enrollmentRepository.update(enrollment.id, {
+      ...utmToFill,
       metadata: {
         ...(enrollment.metadata || {}),
         razorpayOrderId: razorpayOrder.id,
