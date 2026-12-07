@@ -22,6 +22,8 @@ export const auth = betterAuth({
     'http://app.codekaro.in',
     // API host itself: lets server-rendered admin pages (e.g. /admin/fix-enrollment-totals) sign in same-origin
     'https://api.codekaro.in',
+    'https://ashishshukla.dev',
+    'https://www.ashishshukla.dev',
     'https://live.codekaro.in',
     'http://live.codekaro.in',
     'http://localhost:3000',
