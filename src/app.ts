@@ -73,6 +73,8 @@ app.use('*', cors({
       'https://codekaro.pages.dev',
       'https://ashishshukla.dev',
       'https://www.ashishshukla.dev',
+      'https://learn.ashishshukla.dev',
+      'https://live.ashishshukla.dev',
       'http://localhost:3000',
       'http://localhost:5173',
     ];

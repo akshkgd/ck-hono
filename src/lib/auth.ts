@@ -24,6 +24,8 @@ export const auth = betterAuth({
     'https://api.codekaro.in',
     'https://ashishshukla.dev',
     'https://www.ashishshukla.dev',
+    'https://learn.ashishshukla.dev',
+    'https://live.ashishshukla.dev',
     'https://live.codekaro.in',
     'http://live.codekaro.in',
     'http://localhost:3000',

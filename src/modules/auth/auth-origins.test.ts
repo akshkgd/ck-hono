@@ -12,7 +12,7 @@ const preflightFrom = (origin: string) =>
     headers: { 'Origin': origin, 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'authorization' },
   });
 
-describe.each(['https://ashishshukla.dev', 'https://www.ashishshukla.dev', 'https://codekaro.in'])('origin %s', (origin) => {
+describe.each(['https://ashishshukla.dev', 'https://www.ashishshukla.dev', 'https://learn.ashishshukla.dev', 'https://live.ashishshukla.dev', 'https://codekaro.in'])('origin %s', (origin) => {
   it('is trusted by auth', async () => {
     expect(await trustedByAuth(origin)).toBe(true);
   });
