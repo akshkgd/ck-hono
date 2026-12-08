@@ -363,7 +363,7 @@ export const adminAnalytics: Page = {
         p('limit', 'integer 1–100', 'default 50', 'Enrollment list page size.'),
         p('page', 'integer ≥ 1', 'default 1', 'Enrollment list page.'),
       ],
-      notes: ['`percentageChange` is `100` when the previous value was 0 and the current is not, and `0` when both are 0. `direction` is `up`, `down` or `flat`.'],
+      notes: ['Each `list` row carries the enrollment\'s attribution: `utmSource`, `utmMedium`, `utmCampaign` and `source` (the site checkout started from, saved in `metadata.source`). Each is `null` when not captured.', '`percentageChange` is `100` when the previous value was 0 and the current is not, and `0` when both are 0. `direction` is `up`, `down` or `flat`.'],
       response: {
         status: 200,
         example: {
@@ -375,7 +375,7 @@ export const adminAnalytics: Page = {
               revenue: { current: 480000, previous: 410000, percentageChange: 17.07, direction: 'up', trend: [{ label: 'Nov 6', value: 60000 }] },
               learningTime: { current: 982000, previous: 870000, percentageChange: 12.87, direction: 'up', trend: [{ label: 'Nov 6', value: 120000 }] },
             },
-            list: [{ id: SAMPLE.uuid, userId: SAMPLE.uuid2, batchId: SAMPLE.uuid3, amountPaid: 14999, createdAt: SAMPLE.iso }],
+            list: [{ id: SAMPLE.uuid, userId: SAMPLE.uuid2, batchId: SAMPLE.uuid3, amountPaid: 14999, utmSource: 'instagram', utmMedium: 'social', utmCampaign: 'launch-nov', source: 'codekaro', createdAt: SAMPLE.iso }],
             pagination: { page: 1, limit: 50, total: 32 },
             timeframe: { from: '2026-11-06T00:00:00.000Z', to: '2026-11-12T23:59:59.999Z' },
             comparisonTimeframe: { from: '2026-10-30T00:00:00.000Z', to: '2026-11-05T23:59:59.999Z' },
