@@ -676,7 +676,7 @@ export const adminEnrollments: Page = {
         limitParam(50, 10),
         pageParam,
       ],
-      response: { status: 200, example: { status: 'success', data: { enrollments: [enrollmentRow], pagination: pg() } }, note: 'Rows also include joined `user` and `batch` summaries.' },
+      response: { status: 200, example: { status: 'success', data: { enrollments: [enrollmentRow], pagination: pg() } }, note: 'Rows also include `utmSource`, `utmMedium`, `utmCampaign`, `source` (from `metadata.source`) and joined `user` and `batch` summaries.' },
     }),
     ep({
       id: 'get',

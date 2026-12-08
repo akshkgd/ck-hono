@@ -2,6 +2,7 @@ import { db } from '../../../db/index.js';
 import { users, batchEnrollments, batchEnrollmentPayments, batches, courseProgress } from '../../../db/schema.js';
 import { eq, and, gte, lte, sql, desc } from 'drizzle-orm';
 import { type GroupInterval, APP_TIMEZONE } from '../../../utils/date-range.js';
+import { attributionColumns } from '../../enrollments/enrollment-attribution.js';
 
 export class AnalyticsRepository {
   public async countSignups(from: Date, to: Date): Promise<number> {
@@ -50,6 +51,7 @@ export class AnalyticsRepository {
         progress: batchEnrollments.progress,
         timeSpentSeconds: batchEnrollments.timeSpentSeconds,
         paymentStatus: batchEnrollments.paymentStatus,
+        ...attributionColumns,
         createdAt: batchEnrollments.createdAt,
         user: {
           name: users.name,

@@ -2,6 +2,7 @@ import { db } from '../../db/index.js';
 import { batchEnrollmentPayments, batchEnrollments, users, batches } from '../../db/schema.js';
 import { eq, or, ilike, sql, and, gte, lte, asc, desc, inArray } from 'drizzle-orm';
 import { type GroupInterval, APP_TIMEZONE } from '../../utils/date-range.js';
+import { attributionColumns } from '../enrollments/enrollment-attribution.js';
 export type Payment = typeof batchEnrollmentPayments.$inferSelect;
 export type NewPayment = typeof batchEnrollmentPayments.$inferInsert;
 
@@ -26,6 +27,7 @@ export class PaymentRepository {
           id: batchEnrollments.id,
           userId: batchEnrollments.userId,
           batchId: batchEnrollments.batchId,
+          ...attributionColumns,
         },
         user: {
           id: users.id,

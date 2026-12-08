@@ -105,6 +105,7 @@ export const enrollmentRow = {
   utmSource: null,
   utmMedium: null,
   utmCampaign: null,
+  source: null,
   remark: null,
   sequentialLearning: false,
   sequentialLearningWithAssignments: false,

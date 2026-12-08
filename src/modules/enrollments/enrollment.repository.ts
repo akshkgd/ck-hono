@@ -1,6 +1,7 @@
 import { db } from '../../db/index.js';
 import { batchEnrollments, users, batches, batchEnrollmentPayments } from '../../db/schema.js';
 import { eq, or, ilike, sql, and, asc, desc } from 'drizzle-orm';
+import { attributionColumns } from './enrollment-attribution.js';
 
 export type Enrollment = typeof batchEnrollments.$inferSelect;
 export type NewEnrollment = typeof batchEnrollments.$inferInsert;
@@ -36,9 +37,7 @@ export class EnrollmentRepository {
         overrideAccessDays: batchEnrollments.overrideAccessDays,
         sequentialLearning: batchEnrollments.sequentialLearning,
         sequentialLearningWithAssignments: batchEnrollments.sequentialLearningWithAssignments,
-        utmSource: batchEnrollments.utmSource,
-        utmMedium: batchEnrollments.utmMedium,
-        utmCampaign: batchEnrollments.utmCampaign,
+        ...attributionColumns,
         remark: batchEnrollments.remark,
         metadata: batchEnrollments.metadata,
         createdAt: batchEnrollments.createdAt,
@@ -131,6 +130,7 @@ export class EnrollmentRepository {
         paymentStatus: batchEnrollments.paymentStatus,
         sequentialLearning: batchEnrollments.sequentialLearning,
         sequentialLearningWithAssignments: batchEnrollments.sequentialLearningWithAssignments,
+        ...attributionColumns,
         createdAt: batchEnrollments.createdAt,
         user: {
           name: users.name,
@@ -261,6 +261,7 @@ export class EnrollmentRepository {
         paymentStatus: batchEnrollments.paymentStatus,
         sequentialLearning: batchEnrollments.sequentialLearning,
         sequentialLearningWithAssignments: batchEnrollments.sequentialLearningWithAssignments,
+        ...attributionColumns,
         createdAt: batchEnrollments.createdAt,
         batchName: batches.name,
         batchSlug: batches.slug,

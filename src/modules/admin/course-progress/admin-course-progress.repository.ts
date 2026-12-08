@@ -2,6 +2,7 @@ import { db } from '../../../db/index.js';
 import { courseProgress, users, batchContent, batches, contentLibrary, batchEnrollments, batchSections } from '../../../db/schema.js';
 import { eq, and, desc, asc, sql, ilike, inArray, or } from 'drizzle-orm';
 import { APP_TIMEZONE } from '../../../utils/date-range.js';
+import { attributionColumns } from '../../enrollments/enrollment-attribution.js';
 
 export class AdminCourseProgressRepository {
   public async getProgressList(
@@ -208,6 +209,7 @@ export class AdminCourseProgressRepository {
         paidAt: batchEnrollments.paidAt,
         accessTill: batchEnrollments.accessTill,
         overrideAccessDays: batchEnrollments.overrideAccessDays,
+        ...attributionColumns,
         createdAt: batchEnrollments.createdAt,
         amountPayable: batchEnrollments.amountPayable,
         amountPaid: batchEnrollments.amountPaid,
