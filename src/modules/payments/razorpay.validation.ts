@@ -14,6 +14,7 @@ export const createRazorpayOrderSchema = z.object({
   email: z.string().email().optional(),
   phone: z.string().min(10).max(15).optional(),
   name: z.string().max(255).optional(),
+  source: utmField(100),
   utmSource: utmField(100),
   utmMedium: utmField(100),
   utmCampaign: utmField(150),

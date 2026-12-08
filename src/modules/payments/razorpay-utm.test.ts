@@ -167,3 +167,11 @@ describe('createRazorpayOrderSchema UTM fields', () => {
     expect(parsed).not.toHaveProperty('utm_source');
   });
 });
+
+describe('create-order source validation', () => {
+  it('accepts and trims source, drops blanks', () => {
+    const base = { paymentType: 'enrollment', batchId: 'b1' };
+    expect(createRazorpayOrderSchema.parse({ ...base, source: '  ashishshukla.dev ' }).source).toBe('ashishshukla.dev');
+    expect(createRazorpayOrderSchema.parse({ ...base, source: '   ' }).source).toBeUndefined();
+  });
+});

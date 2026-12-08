@@ -212,6 +212,8 @@ export class RazorpayService {
       ...utmToFill,
       metadata: {
         ...(enrollment.metadata || {}),
+        // Where checkout started (e.g. codekaro, ashishshukla.dev); first touch is kept
+        ...(input.paymentType === 'enrollment' && input.source && !enrollment.metadata?.source && { source: input.source }),
         razorpayOrderId: razorpayOrder.id,
         razorpayOrderPurpose: input.paymentType,
         razorpayOrderAmount: amountRupees,
